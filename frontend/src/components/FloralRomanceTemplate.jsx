@@ -3,6 +3,7 @@ import { getImageUrl } from '../services/api'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
 import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
+import { GiftOptionsList } from './GiftOptionsList'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
@@ -264,7 +265,7 @@ export function FloralRomanceTemplate({
                     <h3>{location.name || 'Lugar por confirmar'}</h3>
                     <p className="muted-text">{location.address || visibleAddress}</p>
                     {location.mapUrl && (
-                      <button type="button" className="secondary-button" onClick={() => openMap(location.mapUrl)}>
+                      <button type="button" className="moment-map-action-btn" onClick={() => openMap(location.mapUrl)}>
                         Ver mapa
                       </button>
                     )}
@@ -276,7 +277,7 @@ export function FloralRomanceTemplate({
                 <h2>{invitation.venueName || 'Lugar por confirmar'}</h2>
                 <p className="muted-text">{invitation.venueAddress || visibleAddress || 'Dirección por confirmar'}</p>
                 {mapExternalUrl && (
-                  <button type="button" className="secondary-button" onClick={() => openMap(mapExternalUrl)}>
+                  <button type="button" className="moment-map-action-btn" onClick={() => openMap(mapExternalUrl)}>
                     Abrir en Google Maps
                   </button>
                 )}
@@ -371,25 +372,14 @@ export function FloralRomanceTemplate({
             <p className="eyebrow">Regalos</p>
             <h2>Un detalle para nosotros</h2>
             {giftOptions.length > 0 ? (
-              <div className="gift-list">
-                {giftOptions.map((gift, index) => (
-                  <article className="gift-card" key={`${gift.title}-${index}`}>
-                    <p className="eyebrow">{gift.type || 'Mesa de regalos'}</p>
-                    <h3>{gift.title || 'Detalle'}</h3>
-                    <p className="muted-text">{gift.details || 'Gracias por tu cariño.'}</p>
-                    {gift.url && (
-                      <button type="button" className="secondary-button" onClick={() => openMap(gift.url)}>
-                        Ver enlace
-                      </button>
-                    )}
-                  </article>
-                ))}
+              <div className="gift-list floral-gift-list">
+                <GiftOptionsList options={giftOptions} rowClassName="gift-card floral-gift-row" infoClassName="floral-gift-info" labelClassName="floral-gift-title" valueClassName="floral-gift-value" buttonClassName="banking-copy-action-btn" />
               </div>
             ) : (
               <div className="gift-registry">
                 <p>El mejor regalo es tu presencia. Si deseas hacernos un presente, puedes consultar nuestra mesa de regalos.</p>
                 {invitation.giftRegistryUrl && (
-                  <button type="button" className="primary-button" onClick={() => openMap(invitation.giftRegistryUrl)}>
+                  <button type="button" className="gift-registry-action-btn" onClick={() => openMap(invitation.giftRegistryUrl)}>
                     Ver mesa de regalos
                   </button>
                 )}
@@ -483,8 +473,8 @@ export function FloralRomanceTemplate({
               </label>
               {error && <p className="form-error" role="alert">{error}</p>}
               {success && <p className="form-success" role="status">{success}</p>}
-              <button className="primary-button" type="submit" disabled={saving}>
-                {saving ? 'Guardando...' : 'Enviar confirmación'}
+              <button className="editorial-submit-btn floral-submit-btn" type="submit" disabled={saving}>
+                {saving ? 'Guardando...' : 'Confirmar asistencia'}
               </button>
 
               {/* Botón de Pase de Acceso elegante y destacado */}
