@@ -87,6 +87,12 @@ public class DataSourceConfig {
             password = "admin";
         }
 
+        // Con el pooler de Neon (host "-pooler", PgBouncer en modo transacción) los "prepared statements"
+        // del servidor pueden fallar de forma intermitente ("prepared statement S_x does not exist").
+        if (jdbcUrl.contains("-pooler") && !jdbcUrl.contains("prepareThreshold")) {
+            jdbcUrl = jdbcUrl + (jdbcUrl.contains("?") ? "&" : "?") + "prepareThreshold=0";
+        }
+
         HikariConfig config = new HikariConfig();
         config.setJdbcUrl(jdbcUrl);
         if (!username.isEmpty()) {
@@ -100,10 +106,12 @@ public class DataSourceConfig {
         // Optimizaciones para PostgreSQL Serverless (Neon)
         // Neon pausa la base de datos tras inactividad; estas configuraciones previenen desconexiones y conexiones zombies
         config.setMaximumPoolSize(10);
-        config.setMinimumIdle(2);
-        config.setIdleTimeout(300000); // 5 minutos
-        config.setMaxLifetime(600000);  // 10 minutos
-        config.setConnectionTimeout(30000); // 30 segundos
+        config.setMinimumIdle(1);
+        config.setIdleTimeout(120000);   // 2 minutos: no guardar conexiones que Neon cerrará al suspenderse (~5 min)
+        config.setMaxLifetime(240000);   // 4 minutos: renovar antes de que Neon/pgbouncer las corte
+        config.setKeepaliveTime(60000);  // 1 minuto: ping a conexiones inactivas para detectar cortes
+        config.setConnectionTimeout(30000); // 30 segundos: da tiempo a que Neon "despierte"
+        config.setValidationTimeout(5000);
         config.setConnectionTestQuery("SELECT 1");
 
         log.info("HikariCP DataSource inicializado con URL: {}", jdbcUrl.replaceAll(":[^/@]+@", ":***@"));

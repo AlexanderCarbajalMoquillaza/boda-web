@@ -1415,57 +1415,60 @@ function AdminPage() {
 
         {activeTab === 'groups' && <section><h2>Grupos familiares</h2>
         {editingGroup && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-            <div style={{ background: '#ffffff', borderRadius: '12px', padding: '24px', maxWidth: '480px', width: '100%', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.25rem', color: '#1e293b' }}>Editar Grupo Familiar</h3>
-              <form onSubmit={handleUpdateGroup} style={{ display: 'grid', gap: '14px' }}>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
-                  Nombre del grupo / Contacto
+          <div className="admin-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setEditingGroup(null) }} onKeyDown={(event) => { if (event.key === 'Escape') setEditingGroup(null) }}>
+            <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="edit-group-title">
+              <h3 id="edit-group-title">Editar grupo familiar</h3>
+              <form onSubmit={handleUpdateGroup} className="admin-modal-form">
+                <label>
+                  Nombre del grupo / contacto
                   <input
                     type="text"
                     value={editGroupForm.contactName}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, contactName: e.target.value })}
                     required
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                    maxLength={120}
+                    autoFocus
                   />
                 </label>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
+                <label>
                   Pases disponibles
                   <input
                     type="number"
                     min="1"
+                    max="50"
+                    inputMode="numeric"
                     value={editGroupForm.maxGuestsAllowed}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, maxGuestsAllowed: Number(e.target.value) })}
                     required
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                   />
                 </label>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
+                <label>
                   Teléfono de contacto (opcional)
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={30}
                     value={editGroupForm.contactPhone || ''}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, contactPhone: e.target.value })}
                     placeholder="+51 999 999 999"
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                   />
                 </label>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
+                <label>
                   Correo electrónico (opcional)
                   <input
                     type="email"
+                    maxLength={255}
                     value={editGroupForm.contactEmail || ''}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, contactEmail: e.target.value })}
                     placeholder="contacto@correo.com"
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                   />
                 </label>
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '12px' }}>
-                  <button type="button" className="secondary-button" onClick={() => setEditingGroup(null)}>
+                <div className="admin-modal-actions">
+                  <button type="button" className="admin-ghost-btn" onClick={() => setEditingGroup(null)}>
                     Cancelar
                   </button>
                   <button type="submit" className="primary-button">
-                    Guardar Cambios
+                    Guardar cambios
                   </button>
                 </div>
               </form>
@@ -1481,13 +1484,13 @@ function AdminPage() {
         </form>
         <div className="group-list">
           {groups.map((group) => <article className="group-card" key={group.id}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-              <div>
-                <strong style={{ fontSize: '1.05rem', color: '#1e293b' }}>{group.contactName}</strong>
-                {group.contactPhone && <small style={{ display: 'block', color: '#64748b' }}>📱 {group.contactPhone}</small>}
-                {group.contactEmail && <small style={{ display: 'block', color: '#64748b' }}>✉️ {group.contactEmail}</small>}
+            <div className="group-card-head">
+              <div className="group-card-info">
+                <strong>{group.contactName}</strong>
+                {group.contactPhone && <small>📱 {group.contactPhone}</small>}
+                {group.contactEmail && <small>✉️ {group.contactEmail}</small>}
               </div>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <div className="group-card-actions">
                 <button
                   type="button"
                   className="link-copy-btn"
@@ -1499,7 +1502,7 @@ function AdminPage() {
                 </button>
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 10px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', color: '#334155' }}
+                  className="group-action-btn"
                   onClick={() => handleStartEditGroup(group)}
                   title="Editar este grupo"
                 >
@@ -1508,7 +1511,7 @@ function AdminPage() {
                 </button>
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 10px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', color: '#b91c1c' }}
+                  className="group-action-btn is-danger"
                   onClick={() => handleDeleteGroup(group)}
                   title="Eliminar este grupo"
                 >
@@ -1517,12 +1520,12 @@ function AdminPage() {
                 </button>
               </div>
             </div>
-            <span>{group.confirmedGuests} confirmados de {group.maxGuestsAllowed} pases · {group.registeredGuests} registrados · {group.status}</span>
+            <span>{group.confirmedGuests} confirmados de {group.maxGuestsAllowed} pases · {group.registeredGuests} registrados · {({ PENDING: 'Pendiente', RESPONDED: 'Respondido', CONFIRMED: 'Confirmado', DECLINED: 'No asiste' })[group.status] || group.status}</span>
             <small>Enlace personalizado: /invitacion/{weddings.find((wedding) => String(wedding.id) === String(weddingId))?.invitationSlug}/rsvp/{group.accessToken}</small>
             {group.message && (
-              <div style={{ marginTop: '8px', padding: '10px 12px', background: '#faf6f0', borderLeft: '3px solid #b79a62', borderRadius: '6px', fontSize: '0.88rem', color: '#444' }}>
-                <span style={{ fontWeight: 600, color: '#b79a62', display: 'block', marginBottom: '2px', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>💌 Mensaje para los novios:</span>
-                <span style={{ fontStyle: 'italic' }}>&ldquo;{group.message}&rdquo;</span>
+              <div className="group-card-message">
+                <span className="group-card-message-label">💌 Mensaje para los novios</span>
+                <span className="group-card-message-text">&ldquo;{group.message}&rdquo;</span>
               </div>
             )}
             {group.guests?.length > 0 && <details><summary>Ver invitados ({group.guests.length})</summary>{group.guests.map((guest) => <div className="guest-row" key={guest.id}><span>{guest.fullName}</span><small>{guest.attendanceStatus === 'CONFIRMED' ? 'Asiste' : 'No asiste'}{guest.menuOption ? ` · Menú: ${guest.menuOption}` : ''}{guest.allergies ? ` · Alergias: ${guest.allergies}` : ''}</small></div>)}</details>}
