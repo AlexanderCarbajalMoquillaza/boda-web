@@ -6,6 +6,7 @@ import com.boda.planner.exception.ResourceNotFoundException;
 import com.boda.planner.model.AppUser;
 import com.boda.planner.repository.AppUserRepository;
 import com.boda.planner.repository.WeddingRepository;
+import com.boda.planner.service.PasswordResetService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
@@ -21,15 +22,18 @@ public class AdminController {
     private final AppUserRepository userRepository;
     private final WeddingRepository weddingRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PasswordResetService passwordResetService;
 
     public AdminController(
             AppUserRepository userRepository,
             WeddingRepository weddingRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            PasswordResetService passwordResetService
     ) {
         this.userRepository = userRepository;
         this.weddingRepository = weddingRepository;
         this.passwordEncoder = passwordEncoder;
+        this.passwordResetService = passwordResetService;
     }
 
     @GetMapping("/overview")
@@ -57,10 +61,22 @@ public class AdminController {
         AppUser user = new AppUser();
         user.setFullName(request.getFullName().trim());
         user.setEmail(normalizedEmail);
-        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        String initialPassword = request.getPassword() == null ? "" : request.getPassword();
+        if (initialPassword.isBlank()) {
+            // Contraseña aleatoria imposible de adivinar: los novios definen la suya con el enlace del correo.
+            byte[] random = new byte[32];
+            new java.security.SecureRandom().nextBytes(random);
+            initialPassword = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+        } else if (initialPassword.length() < 8) {
+            throw new BusinessRuleException("La contraseña inicial debe tener al menos 8 caracteres");
+        }
+        user.setPasswordHash(passwordEncoder.encode(initialPassword));
         user.setRole(request.getRole() != null && !request.getRole().isBlank() ? request.getRole() : "COUPLE");
 
         AppUser saved = userRepository.save(user);
+        if (!"ADMIN".equalsIgnoreCase(saved.getRole())) {
+            passwordResetService.sendWelcome(saved);
+        }
 
         return Map.of(
                 "id", saved.getId(),
@@ -80,6 +96,7 @@ public class AdminController {
             throw new BusinessRuleException("No puedes eliminar tu propia cuenta de administrador");
         }
 
+        passwordResetService.deleteTokensOf(user);
         userRepository.delete(user);
         return Map.of("message", "Usuario eliminado correctamente");
     }

@@ -119,7 +119,7 @@ public class WeddingService {
         wedding.setGodmotherName(request.getGodmotherName());
         wedding.setWelcomeCitation(request.getWelcomeCitation());
         wedding.setCustomLogoUrl(request.getCustomLogoUrl());
-        wedding.setNotificationEmail(request.getNotificationEmail());
+        wedding.setNotificationEmail(NotificationEmails.normalizeForStorage(request.getNotificationEmail(), wedding.getOwnerUser().getEmail()));
         return toContentResponse(weddingRepository.save(wedding));
     }
 
@@ -241,9 +241,9 @@ public class WeddingService {
         response.setWelcomeCitation(wedding.getWelcomeCitation());
         response.setCustomLogoUrl(wedding.getCustomLogoUrl());
         response.setDoorAccessKey(wedding.getDoorAccessKey());
-        response.setNotificationEmail(wedding.getNotificationEmail() != null && !wedding.getNotificationEmail().isBlank()
-                ? wedding.getNotificationEmail()
-                : wedding.getOwnerUser().getEmail());
+        String ownerEmail = wedding.getOwnerUser().getEmail();
+        response.setOwnerEmail(ownerEmail);
+        response.setNotificationEmail(String.join(", ", NotificationEmails.parse(wedding.getNotificationEmail(), ownerEmail)));
         return response;
     }
 

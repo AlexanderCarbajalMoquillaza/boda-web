@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PasswordInput } from '../components/PasswordInput'
 import { FormFeedback } from '../components/FormFeedback'
+import { EmailChipsInput } from '../components/EmailChipsInput'
 import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
@@ -432,7 +433,7 @@ function AdminPage() {
     setCreatingCouple(true)
     try {
       await createAdminUser({ ...newCouple, role: 'COUPLE' }, token)
-      setAdminSuccess(`¡Cuenta creada con éxito para "${newCouple.fullName}"! Ya pueden iniciar sesión con ${newCouple.email}.`)
+      setAdminSuccess(`¡Cuenta creada para "${newCouple.fullName}"! Enviamos un correo de bienvenida a ${newCouple.email} con un enlace para crear su contraseña.`)
       setNewCouple({ fullName: '', email: '', password: '' })
       const overview = await getAdminOverview(token)
       setAdminOverview(overview)
@@ -1163,7 +1164,7 @@ function AdminPage() {
               <div style={{ margin: '32px 0', padding: '24px', background: '#f4f1ea', border: '1px solid #d9e2df' }}>
                 <h2 style={{ margin: '0 0 6px', fontSize: '1.4rem' }}>+ Crear cuenta para pareja de novios</h2>
                 <p style={{ margin: '0 0 16px', color: '#68736f', fontSize: '0.85rem', lineHeight: '1.4' }}>
-                  Ingresa los datos de los novios. Con este correo y contraseña ellos podrán ingresar en este mismo enlace para gestionar su boda (invitados, fotos, itinerario y mesas).
+                  Ingresa los datos de los novios. Les enviaremos un correo de bienvenida con su usuario y un enlace (válido 72 horas) para crear su propia contraseña. Así no tienes que compartirles una por WhatsApp.
                 </p>
                 <form onSubmit={handleCreateCouple} style={{ display: 'grid', gap: '12px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -1188,14 +1189,14 @@ function AdminPage() {
                       />
                     </label>
                     <label style={{ margin: 0 }}>
-                      Contraseña inicial
+                      Contraseña inicial (opcional)
                       <PasswordInput
                         autoComplete="new-password"
-                        placeholder="Mínimo 6 caracteres"
+                        placeholder="Puedes dejarlo vacío"
                         value={newCouple.password}
                         onChange={(e) => setNewCouple({ ...newCouple, password: e.target.value })}
-                        required
-                        minLength={6}
+                        minLength={8}
+                        maxLength={72}
                       />
                     </label>
                   </div>
@@ -1555,16 +1556,13 @@ function AdminPage() {
           </div>
 
           <div className="content-editor-block">
-            <h3>📧 Correo para Alertas de Confirmación</h3>
-            <p className="editor-hint">Recibirás un correo instantáneo cada vez que un invitado confirme su asistencia o te dedique un mensaje. Puedes colocar un correo o varios separados por coma (ej: <code>novia@gmail.com, novio@gmail.com</code>). Si lo dejas vacío, se usará tu correo de usuario.</p>
-            <label>Correo(s) de notificación
-              <input
-                type="text"
-                maxLength={255} value={contentForm.notificationEmail || ''}
-                onChange={(event) => setContentForm({ ...contentForm, notificationEmail: event.target.value })}
-                placeholder="ejemplo@correo.com, novio@correo.com"
-              />
-            </label>
+            <h3>📧 ¿Quién recibe las alertas de confirmación?</h3>
+            <p className="editor-hint">Cada vez que un invitado confirme su asistencia o les deje un mensaje, enviaremos un correo a estas direcciones. El correo de la cuenta siempre lo recibe; puedes sumar a tu pareja, familiares o tu wedding planner.</p>
+            <EmailChipsInput
+              ownerEmail={contentForm.ownerEmail}
+              value={contentForm.notificationEmail}
+              onChange={(nextValue) => setContentForm({ ...contentForm, notificationEmail: nextValue })}
+            />
           </div>
           <div className="content-editor-block">
             <h3>Mensaje de Bienvenida y Cita Bíblica / Frase</h3>

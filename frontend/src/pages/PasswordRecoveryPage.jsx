@@ -63,6 +63,7 @@ export function ForgotPasswordPage() {
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') || ''
+  const isWelcome = searchParams.get('bienvenida') === '1'
   const tokenLooksValid = TOKEN_PATTERN.test(token)
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -101,7 +102,7 @@ export function ResetPasswordPage() {
       <main className="admin-page">
         <section className="admin-panel admin-login">
           <p className="eyebrow">Panel de los novios</p>
-          <h1>Contraseña actualizada</h1>
+          <h1>{isWelcome ? '¡Todo listo!' : 'Contraseña actualizada'}</h1>
           <FormFeedback type="success" message="Ya puedes iniciar sesión con tu nueva contraseña." title="¡Listo!" />
           <Link className="primary-button auth-link-button" to="/admin">Ir a iniciar sesión</Link>
         </section>
@@ -113,8 +114,8 @@ export function ResetPasswordPage() {
     <main className="admin-page">
       <form className="admin-panel admin-login" onSubmit={handleSubmit} noValidate>
         <p className="eyebrow">Panel de los novios</p>
-        <h1>Nueva contraseña</h1>
-        <p className="auth-lead">Usa al menos 8 caracteres. Te recomendamos combinar letras y números.</p>
+        <h1>{isWelcome ? '¡Bienvenidos! Creen su contraseña' : 'Nueva contraseña'}</h1>
+        <p className="auth-lead">{isWelcome ? 'Es el último paso para entrar a su panel de boda. ' : ''}Usa al menos 8 caracteres. Te recomendamos combinar letras y números.</p>
         <label>
           Nueva contraseña
           <PasswordInput value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" minLength={8} maxLength={72} required disabled={!tokenLooksValid} />

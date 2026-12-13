@@ -68,26 +68,12 @@ public class EmailService {
     }
 
     private void sendRsvpNotification(Wedding wedding, GuestGroup group, List<Guest> guests) {
-        // Determinar correo(s) de destino: el registrado en la boda o el correo de la cuenta de novios
-        String targetEmails = wedding.getNotificationEmail();
-        if (targetEmails == null || targetEmails.isBlank()) {
-            if (wedding.getOwnerUser() != null && wedding.getOwnerUser().getEmail() != null) {
-                targetEmails = wedding.getOwnerUser().getEmail();
-            }
-        }
-
-        if (targetEmails == null || targetEmails.isBlank()) {
-            log.info("Omitiendo alerta de correo: no hay correo de notificación registrado para la boda ID {}", wedding.getId());
-            return;
-        }
-
-        String[] recipients = Arrays.stream(targetEmails.split("[,;]"))
-                .map(String::trim)
-                .filter(email -> email.contains("@"))
-                .toArray(String[]::new);
+        // Destinatarios: siempre el correo de la cuenta de novios + los correos adicionales configurados
+        String ownerEmail = wedding.getOwnerUser() != null ? wedding.getOwnerUser().getEmail() : null;
+        String[] recipients = NotificationEmails.recipients(ownerEmail, wedding.getNotificationEmail()).toArray(String[]::new);
 
         if (recipients.length == 0) {
-            log.warn("Ninguna dirección de correo válida encontrada en: {}", targetEmails);
+            log.info("Omitiendo alerta de correo: no hay correos válidos para la boda ID {}", wedding.getId());
             return;
         }
 
@@ -139,6 +125,57 @@ public class EmailService {
                 log.warn("No se pudo enviar el correo de recuperación: {}", e.getMessage());
             }
         });
+    }
+
+    /** Correo de bienvenida al crear la cuenta de los novios, con enlace para crear su contraseña. */
+    public void sendWelcomeAsync(String email, String fullName, String loginUrl, String setPasswordLink, long hoursValid) {
+        CompletableFuture.runAsync(() -> {
+            try {
+                String subject = "¡Tu panel de boda está listo! 💍";
+                String html = buildWelcomeHtml(fullName, email, loginUrl, setPasswordLink, hoursValid);
+                String[] recipients = { email };
+                if (resendApiKey != null && !resendApiKey.isBlank() && sendViaResend("", recipients, subject, html)) {
+                    return;
+                }
+                JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+                if (mailSender != null && mailHost != null && !mailHost.isBlank() && mailUsername != null && !mailUsername.isBlank() && mailPassword != null && !mailPassword.isBlank()) {
+                    sendViaSmtp(mailSender, "Panel de novios", recipients, subject, html);
+                    return;
+                }
+                log.warn("No se envió el correo de bienvenida: configura RESEND_API_KEY o SMTP en el servidor.");
+            } catch (Exception e) {
+                log.warn("No se pudo enviar el correo de bienvenida: {}", e.getMessage());
+            }
+        });
+    }
+
+    private String buildWelcomeHtml(String fullName, String email, String loginUrl, String setPasswordLink, long hoursValid) {
+        String safeSetLink = escapeHtml(setPasswordLink);
+        return """
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8"></head>
+            <body style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f4f1ea;padding:25px 15px;margin:0;color:#2c2c2c;">
+              <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%%" style="max-width:540px;background:#ffffff;border-radius:16px;border:1px solid #e7e2d8;margin:0 auto;overflow:hidden;">
+                <tr><td style="background:#243328;padding:28px 24px;text-align:center;color:#ffffff;">
+                  <p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#d8cbb6;">Panel de los novios</p>
+                  <h1 style="margin:0;font-family:Georgia,serif;font-weight:normal;font-size:26px;color:#ffffff;">¡Bienvenidos, %s!</h1>
+                </td></tr>
+                <tr><td style="padding:28px;">
+                  <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Ya tienen su cuenta para crear y gestionar la invitación de su boda: contenido, invitados, confirmaciones y mesas.</p>
+                  <div style="margin:0 0 22px;padding:14px 16px;border-radius:12px;background:#f9f8f5;border:1px solid #eee9e0;">
+                    <p style="margin:0;font-size:13px;color:#777;">Su usuario es:</p>
+                    <p style="margin:4px 0 0;font-size:16px;font-weight:bold;color:#1e293b;">%s</p>
+                  </div>
+                  <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">Para empezar, creen su propia contraseña con el botón. El enlace vale %d horas y solo se puede usar una vez.</p>
+                  <p style="margin:0 0 14px;text-align:center;"><a href="%s" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#457368;color:#ffffff;text-decoration:none;font-weight:bold;">Crear mi contraseña</a></p>
+                  <p style="margin:0 0 24px;text-align:center;font-size:13px;"><a href="%s" style="color:#457368;">Ir al panel de novios</a></p>
+                  <p style="margin:0 0 8px;font-size:12px;color:#666;">Si el botón no funciona, copien este enlace en su navegador:</p>
+                  <p style="margin:0 0 20px;font-size:12px;color:#457368;word-break:break-all;">%s</p>
+                  <p style="margin:0;font-size:12px;color:#888;">Si el enlace expiró, usen "¿Olvidaste tu contraseña?" en la pantalla de inicio de sesión.</p>
+                </td></tr>
+              </table>
+            </body></html>
+        """.formatted(escapeHtml(fullName == null ? "" : fullName), escapeHtml(email), hoursValid, safeSetLink, escapeHtml(loginUrl), safeSetLink);
     }
 
     private String buildPasswordResetHtml(String fullName, String link, long minutesValid) {
