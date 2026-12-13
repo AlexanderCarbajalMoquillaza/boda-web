@@ -1,4 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PasswordInput } from '../components/PasswordInput'
+import { FormFeedback } from '../components/FormFeedback'
 import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
@@ -193,6 +196,7 @@ function AdminPage() {
   const [role, setRole] = useState(() => sessionStorage.getItem('adminRole') || '')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loggingIn, setLoggingIn] = useState(false)
   const [weddings, setWeddings] = useState([])
   const [weddingId, setWeddingId] = useState('')
   const [file, setFile] = useState(null)
@@ -275,6 +279,7 @@ function AdminPage() {
   async function handleLogin(event) {
     event.preventDefault()
     setError('')
+    setLoggingIn(true)
     try {
       const response = await login({ email, password })
       sessionStorage.setItem('adminToken', response.token)
@@ -285,8 +290,12 @@ function AdminPage() {
       setUserId(String(response.userId))
       setRole(response.role || 'COUPLE')
       setMessage('Sesión iniciada correctamente.')
-    } catch {
-      setError('Correo o contraseña incorrectos.')
+    } catch (loginError) {
+      setError(loginError.response?.status >= 500 || !loginError.response
+        ? 'No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.'
+        : 'Correo o contraseña incorrectos.')
+    } finally {
+      setLoggingIn(false)
     }
   }
 
@@ -1096,10 +1105,12 @@ function AdminPage() {
         <form className="admin-panel admin-login" onSubmit={handleLogin}>
           <p className="eyebrow">Panel de los novios</p>
           <h1>Iniciar sesión</h1>
-          <label>Correo<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-          <label>Contraseña<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="primary-button" type="submit">Ingresar</button>
+          <label>Correo<input type="email" inputMode="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
+          <label>Contraseña<PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" /></label>
+          <p className="auth-forgot-link"><Link to="/admin/recuperar">¿Olvidaste tu contraseña?</Link></p>
+          <FormFeedback type="error" message={error} title="No pudimos iniciar sesión" />
+          <button className="primary-button" type="submit" disabled={loggingIn}>{loggingIn ? 'Ingresando…' : 'Ingresar'}</button>
+          <p className="auth-alt-link">¿Aún no tienes cuenta? El administrador de la plataforma la crea por ti.</p>
         </form>
       </main>
     )
@@ -1178,8 +1189,8 @@ function AdminPage() {
                     </label>
                     <label style={{ margin: 0 }}>
                       Contraseña inicial
-                      <input
-                        type="password"
+                      <PasswordInput
+                        autoComplete="new-password"
                         placeholder="Mínimo 6 caracteres"
                         value={newCouple.password}
                         onChange={(e) => setNewCouple({ ...newCouple, password: e.target.value })}
@@ -1902,13 +1913,13 @@ function AdminPage() {
                     Tu sesión expiró. Ingresa tu contraseña para continuar sin perder ningún cambio que hayas realizado:
                   </p>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <input
-                      type="password"
+                    <PasswordInput
+                      wrapperClassName="reauth-password"
+                      autoComplete="current-password"
                       placeholder="Ingresa tu contraseña"
                       value={reauthPassword}
                       onChange={(e) => setReauthPassword(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleReauthAndSave(e) } }}
-                      style={{ flex: 1, minWidth: '200px', padding: '10px 14px', borderRadius: '8px', border: '1px solid #ccc' }}
                     />
                     <button
                       type="button"

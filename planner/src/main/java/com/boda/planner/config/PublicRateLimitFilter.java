@@ -19,6 +19,8 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
     private static final int MAX_REQUESTS = 30;
     private static final long WINDOW_SECONDS = 60;
 
+    private static final int MAX_AUTH_RECOVERY_REQUESTS = 5;
+
     private final Map<String, RequestWindow> requestsByIp = new ConcurrentHashMap<>();
 
     @Override
@@ -27,13 +29,17 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
-        if (!request.getRequestURI().startsWith("/api/public/rsvp/")) {
+        String uri = request.getRequestURI();
+        boolean isRecovery = uri.startsWith("/api/auth/forgot-password") || uri.startsWith("/api/auth/reset-password");
+        if (!uri.startsWith("/api/public/rsvp/") && !isRecovery) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String clientIp = request.getRemoteAddr();
-        RequestWindow window = requestsByIp.compute(clientIp, (ip, current) -> {
+        String bucketKey = (isRecovery ? "recovery:" : "rsvp:") + clientIp;
+        int maxRequests = isRecovery ? MAX_AUTH_RECOVERY_REQUESTS : MAX_REQUESTS;
+        RequestWindow window = requestsByIp.compute(bucketKey, (ip, current) -> {
             long now = Instant.now().getEpochSecond();
             if (current == null || now - current.startedAt >= WINDOW_SECONDS) {
                 return new RequestWindow(now, 1);
@@ -41,7 +47,7 @@ public class PublicRateLimitFilter extends OncePerRequestFilter {
             return new RequestWindow(current.startedAt, current.count + 1);
         });
 
-        if (window.count > MAX_REQUESTS) {
+        if (window.count > maxRequests) {
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setContentType("application/json");
             response.getWriter().write("{\"status\":429,\"message\":\"Demasiadas solicitudes. Intenta nuevamente en un minuto.\"}");

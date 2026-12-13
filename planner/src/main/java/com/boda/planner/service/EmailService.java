@@ -117,6 +117,51 @@ public class EmailService {
         log.info("Alerta de correo no enviada: Ni RESEND_API_KEY ni las variables SMTP están configuradas en el servidor.");
     }
 
+    /**
+     * Envía el enlace de recuperación de contraseña. Nunca registra el enlace en los logs.
+     */
+    public void sendPasswordResetAsync(String email, String fullName, String link, long minutesValid) {
+        CompletableFuture.runAsync(() -> {
+            try {
+                String subject = "Restablece tu contraseña del panel de novios";
+                String html = buildPasswordResetHtml(fullName, link, minutesValid);
+                String[] recipients = { email };
+                if (resendApiKey != null && !resendApiKey.isBlank() && sendViaResend("", recipients, subject, html)) {
+                    return;
+                }
+                JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+                if (mailSender != null && mailHost != null && !mailHost.isBlank() && mailUsername != null && !mailUsername.isBlank() && mailPassword != null && !mailPassword.isBlank()) {
+                    sendViaSmtp(mailSender, "Panel de novios", recipients, subject, html);
+                    return;
+                }
+                log.warn("No se envió el correo de recuperación: configura RESEND_API_KEY o SMTP en el servidor.");
+            } catch (Exception e) {
+                log.warn("No se pudo enviar el correo de recuperación: {}", e.getMessage());
+            }
+        });
+    }
+
+    private String buildPasswordResetHtml(String fullName, String link, long minutesValid) {
+        String safeLink = escapeHtml(link);
+        return """
+            <!DOCTYPE html>
+            <html><head><meta charset="utf-8"></head>
+            <body style="font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#f4f1ea;padding:25px 15px;margin:0;color:#2c2c2c;">
+              <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%%" style="max-width:520px;background:#ffffff;border-radius:16px;border:1px solid #e7e2d8;margin:0 auto;">
+                <tr><td style="padding:32px 28px;">
+                  <p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#457368;">Panel de los novios</p>
+                  <h1 style="margin:0 0 16px;font-family:Georgia,serif;font-weight:normal;font-size:24px;">Hola, %s</h1>
+                  <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">Recibimos una solicitud para restablecer tu contraseña. Pulsa el botón para crear una nueva. El enlace vale %d minutos y solo se puede usar una vez.</p>
+                  <p style="margin:0 0 24px;text-align:center;"><a href="%s" style="display:inline-block;padding:14px 28px;border-radius:999px;background:#457368;color:#ffffff;text-decoration:none;font-weight:bold;">Crear nueva contraseña</a></p>
+                  <p style="margin:0 0 8px;font-size:13px;color:#666;">Si el botón no funciona, copia este enlace en tu navegador:</p>
+                  <p style="margin:0 0 24px;font-size:12px;color:#457368;word-break:break-all;">%s</p>
+                  <p style="margin:0;font-size:13px;color:#888;">Si no pediste este cambio, ignora este correo: tu contraseña seguirá igual.</p>
+                </td></tr>
+              </table>
+            </body></html>
+        """.formatted(escapeHtml(fullName == null ? "" : fullName), minutesValid, safeLink, safeLink);
+    }
+
     private boolean sendViaResend(String coupleNames, String[] recipients, String subject, String htmlBody) {
         try {
             HttpClient client = HttpClient.newHttpClient();

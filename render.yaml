@@ -34,6 +34,8 @@ services:
         sync: false # API key de Resend (re_...) para avisar por correo a los novios de cada RSVP
       - key: APP_MAIL_FROM
         sync: false # Opcional: remitente verificado en Resend (ej: Boda <avisos@tudominio.com>)
+      - key: APP_FRONTEND_URL
+        sync: false # URL pública del frontend (ej: https://boda-planner-frontend.onrender.com) para el enlace de recuperar contraseña
 
   # 2. Frontend: React + Vite (Static Site en CDN gratuita)
   - type: web
