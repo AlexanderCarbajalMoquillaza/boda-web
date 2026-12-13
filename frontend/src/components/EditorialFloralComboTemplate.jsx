@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { getImageUrl } from '../services/api'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
+import { GiftOptionsList } from './GiftOptionsList'
 import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
@@ -53,7 +54,6 @@ export function EditorialFloralComboTemplate({
   handleSubmit,
   formatDate,
 }) {
-  const [copiedAccount, setCopiedAccount] = useState(false)
 
   // Separar ubicaciones para Ceremonia y Recepción
   const ceremonyLocation = locations.find((loc) => /ceremonia|iglesia|templo|misa/i.test(loc.type || loc.name)) || locations[0]
@@ -62,12 +62,6 @@ export function EditorialFloralComboTemplate({
   const ceremonyTime = schedule.find((item) => /ceremonia|misa|iglesia/i.test(item.title))?.time || '15:00'
   const receptionTime = schedule.find((item) => /recepci|fiesta|cena|brindis/i.test(item.title))?.time || '18:00'
 
-  function copyText(text) {
-    if (!text) return
-    navigator.clipboard?.writeText(text)
-    setCopiedAccount(true)
-    setTimeout(() => setCopiedAccount(false), 2500)
-  }
 
   const dressCodePalette = React.useMemo(() => {
     try {
@@ -433,35 +427,19 @@ export function EditorialFloralComboTemplate({
               {giftOptions.length > 0 && (
                 <div className="gift-box-item">
                   <div className="gift-box-header">
-                    <span className="gift-pill-tag">TRANSFERENCIA BANCARIA</span>
+                    <span className="gift-pill-tag">OPCIONES DE REGALO</span>
                   </div>
                   <div className="banking-list-cards">
-                    {giftOptions.map((opt, i) => (
-                      <div className="banking-card-row" key={i}>
-                        <div className="banking-card-info">
-                          <p className="banking-type-label">{opt.title || opt.type}</p>
-                          <p className="banking-account-number">{opt.details}</p>
-                        </div>
-                        {opt.details && (
-                          <button
-                            type="button"
-                            className="banking-copy-action-btn"
-                            onClick={() => copyText(opt.details)}
-                          >
-                            {copiedAccount ? '¡Copiado!' : 'Copiar datos'}
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                    <GiftOptionsList options={giftOptions} rowClassName="banking-card-row" infoClassName="banking-card-info" labelClassName="banking-type-label" valueClassName="banking-account-number" buttonClassName="banking-copy-action-btn" />
                   </div>
                 </div>
               )}
 
-              {(invitation.giftRegistryUrl || giftOptions.some((g) => g.url)) && (
+              {invitation.giftRegistryUrl && (
                 <div className="gift-box-item registry-external-item">
                   <a
                     className="gift-registry-action-btn"
-                    href={invitation.giftRegistryUrl || giftOptions.find((g) => g.url)?.url}
+                    href={invitation.giftRegistryUrl}
                     target="_blank"
                     rel="noreferrer"
                   >

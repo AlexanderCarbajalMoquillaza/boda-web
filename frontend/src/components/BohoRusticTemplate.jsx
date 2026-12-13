@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { getImageUrl } from '../services/api'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
+import { GiftOptionsList } from './GiftOptionsList'
 import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
@@ -52,7 +53,6 @@ export function BohoRusticTemplate({
   handleSubmit,
   formatDate,
 }) {
-  const [copiedAccount, setCopiedAccount] = useState(false)
 
   // Separar ubicaciones para Ceremonia y Recepción
   const ceremonyLocation = locations.find((loc) => /ceremonia|iglesia|templo|misa/i.test(loc.type || loc.name)) || locations[0]
@@ -61,12 +61,6 @@ export function BohoRusticTemplate({
   const ceremonyTime = schedule.find((item) => /ceremonia|misa|iglesia/i.test(item.title))?.time || '15:00'
   const receptionTime = schedule.find((item) => /recepci|fiesta|cena|brindis/i.test(item.title))?.time || '17:00'
 
-  function copyText(text) {
-    if (!text) return
-    navigator.clipboard?.writeText(text)
-    setCopiedAccount(true)
-    setTimeout(() => setCopiedAccount(false), 2500)
-  }
 
   // Paleta de dress code personalizada (si está activada)
   const dressCodePalette = React.useMemo(() => {
@@ -474,24 +468,8 @@ export function BohoRusticTemplate({
 
                 {giftOptions.length > 0 && (
                   <div className="boho-gift-card">
-                    <p className="boho-gift-tag">TRANSFERENCIA</p>
-                    {giftOptions.map((opt, i) => (
-                      <div className="boho-bank-row" key={i}>
-                        <div className="bank-meta">
-                          <strong>{opt.title || opt.type}</strong>
-                          <span>{opt.details}</span>
-                        </div>
-                        {opt.details && (
-                          <button
-                            type="button"
-                            className="boho-copy-btn"
-                            onClick={() => copyText(opt.details)}
-                          >
-                            {copiedAccount ? '¡Copiado!' : 'Copiar datos'}
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                    <p className="boho-gift-tag">OPCIONES DE REGALO</p>
+                    <GiftOptionsList options={giftOptions} rowClassName="boho-bank-row" infoClassName="bank-meta" labelClassName="bank-meta-label" valueClassName="bank-meta-value" buttonClassName="boho-copy-btn" />
                   </div>
                 )}
               </div>

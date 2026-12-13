@@ -51,9 +51,9 @@ export function AnimatedWeddingEnvelope({
 
         {/* Layer 4: Solapa 3D abatible (Z: 6px cerrado -> Z: -1px abierto detrás del sobre) */}
         <span className="envelope-flap-3d">
-          <span className="envelope-flap-front">
-            <span className="envelope-flap-monogram" aria-hidden="true">{envelopeMonogram}</span>
-          </span>
+          <span className="envelope-flap-front" />
+          {/* Fuera del clip-path triangular para que el monograma no se recorte */}
+          <span className="envelope-flap-monogram" aria-hidden="true">{envelopeMonogram}</span>
           <span className="envelope-flap-back" aria-hidden="true" />
         </span>
 
