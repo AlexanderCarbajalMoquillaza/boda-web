@@ -17,6 +17,7 @@ function InvitationPage() {
   const [musicOn, setMusicOn] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     async function loadInvitation() {
@@ -25,7 +26,7 @@ function InvitationPage() {
         setError('')
         const [data, audioData] = await Promise.all([
           getInvitationBySlug(slug),
-          getPublicAudio(slug),
+          getPublicAudio(slug).catch(() => null),
         ])
         setInvitation(data)
         setAudio(audioData)
@@ -33,7 +34,7 @@ function InvitationPage() {
         if (requestError.response?.status === 404) {
           setError('No encontramos esta invitación.')
         } else {
-          setError('No pudimos cargar la invitación. Comprueba que el backend esté funcionando.')
+          setError('No pudimos cargar la invitación en este momento. Inténtalo de nuevo en unos segundos.')
         }
       } finally {
         setLoading(false)
@@ -41,14 +42,19 @@ function InvitationPage() {
     }
 
     loadInvitation()
-  }, [slug])
+  }, [slug, reloadKey])
 
   if (loading) {
-    return <main className="status-screen">Cargando invitación...</main>
+    return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando invitación…</main>
   }
 
   if (error) {
-    return <main className="status-screen error-screen">{error}</main>
+    return (
+      <main className="status-screen error-screen" role="alert">
+        <p>{error}</p>
+        <button type="button" className="status-retry-btn" onClick={() => setReloadKey((key) => key + 1)}>Reintentar</button>
+      </main>
+    )
   }
 
   const isEditorial = invitation.templateId === 'EDITORIAL_CARDS' || invitation.templateId === 'EDITORIAL_FLORAL_COMBO' || invitation.templateId === 'BOHO_CHIC_MINIMAL'
