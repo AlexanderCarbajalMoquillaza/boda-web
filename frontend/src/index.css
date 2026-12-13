@@ -5224,3 +5224,22 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .auth-forgot-link a, .auth-alt-link a { color: #457368; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .auth-forgot-link a:hover, .auth-alt-link a:hover { color: #2f5249; }
 .admin-page .auth-link-button { width: 100%; margin-top: 18px; color: #fff; text-decoration: none; }
+
+/* ===== Correos que reciben las alertas (chips) ===== */
+.email-chips { display: grid; gap: 10px; }
+.email-chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.email-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; padding: 0 6px 0 14px; border: 1px solid #c9d6d2; border-radius: 999px; color: #2f3a37; background: #f3f7f5; font-family: Arial, sans-serif; font-size: 0.86rem; animation: form-feedback-in 220ms ease-out; }
+.email-chip.is-owner { padding-right: 6px; border-color: #b9cbc6; background: #e8f1ee; }
+.email-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email-chip-icon { font-size: 0.8rem; }
+.email-chip-tag { padding: 3px 9px; border-radius: 999px; color: #fff; background: #457368; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.email-chip-remove { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; color: #5f6b67; background: transparent; font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.email-chip-remove:hover { color: #a3362b; background: #fbe7e4; }
+.email-chip-remove:focus-visible { outline: 2px solid #457368; outline-offset: 1px; }
+.admin-page .admin-panel .email-chips-label { margin: 4px 0 0; }
+.email-chips-add { display: flex; gap: 8px; align-items: stretch; }
+.email-chips-add input { flex: 1; min-width: 0; }
+.admin-page .email-chips-add .email-chips-add-btn { align-self: stretch; min-height: 46px; flex-shrink: 0; }
+.email-chips-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.email-chips-hint { margin: 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.8rem; }
+.email-chips-hint.is-error { color: #a3362b; font-weight: 600; }

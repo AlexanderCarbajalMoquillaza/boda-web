@@ -23,4 +23,8 @@ public interface PasswordResetTokenRepository extends JpaRepository<PasswordRese
     @Modifying
     @Query("delete from PasswordResetToken t where t.expiresAt < :limit")
     int deleteExpiredBefore(@Param("limit") LocalDateTime limit);
+
+    @Modifying
+    @Query("delete from PasswordResetToken t where t.user = :user")
+    int deleteByUser(@Param("user") AppUser user);
 }

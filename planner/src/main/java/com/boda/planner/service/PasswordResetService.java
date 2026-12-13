@@ -27,6 +27,7 @@ public class PasswordResetService {
 
     private static final Logger log = LoggerFactory.getLogger(PasswordResetService.class);
     static final Duration TOKEN_TTL = Duration.ofMinutes(30);
+    static final Duration WELCOME_TOKEN_TTL = Duration.ofHours(72);
     private static final Duration MIN_INTERVAL_PER_USER = Duration.ofSeconds(60);
     private static final String INVALID_LINK = "El enlace no es válido o ya expiró. Solicita uno nuevo.";
 
@@ -73,6 +74,25 @@ public class PasswordResetService {
             return;
         }
 
+        String rawToken = issueToken(user, TOKEN_TTL, now);
+        String link = baseUrl() + "/admin/restablecer?token=" + rawToken;
+        emailService.sendPasswordResetAsync(user.getEmail(), user.getFullName(), link, TOKEN_TTL.toMinutes());
+    }
+
+    /** Envía el correo de bienvenida con un enlace (72 h) para que los novios creen su contraseña. */
+    @Transactional
+    public void sendWelcome(AppUser user) {
+        String rawToken = issueToken(user, WELCOME_TOKEN_TTL, LocalDateTime.now());
+        String link = baseUrl() + "/admin/restablecer?token=" + rawToken + "&bienvenida=1";
+        emailService.sendWelcomeAsync(user.getEmail(), user.getFullName(), baseUrl() + "/admin", link, WELCOME_TOKEN_TTL.toHours());
+    }
+
+    @Transactional
+    public void deleteTokensOf(AppUser user) {
+        tokenRepository.deleteByUser(user);
+    }
+
+    private String issueToken(AppUser user, Duration ttl, LocalDateTime now) {
         tokenRepository.deleteExpiredBefore(now.minusDays(1));
         tokenRepository.invalidateActiveTokens(user, now);
 
@@ -84,11 +104,9 @@ public class PasswordResetService {
         token.setUser(user);
         token.setTokenHash(sha256(rawToken));
         token.setCreatedAt(now);
-        token.setExpiresAt(now.plus(TOKEN_TTL));
+        token.setExpiresAt(now.plus(ttl));
         tokenRepository.save(token);
-
-        String link = baseUrl() + "/admin/restablecer?token=" + rawToken;
-        emailService.sendPasswordResetAsync(user.getEmail(), user.getFullName(), link, TOKEN_TTL.toMinutes());
+        return rawToken;
     }
 
     @Transactional
