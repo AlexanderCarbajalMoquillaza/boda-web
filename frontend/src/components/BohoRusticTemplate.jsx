@@ -4,6 +4,7 @@ import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
 import { GiftOptionsList } from './GiftOptionsList'
 import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
+import { FormFeedback } from './FormFeedback'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
@@ -542,8 +543,8 @@ export function BohoRusticTemplate({
                   />
                 </label>
 
-                {error && <p className="boho-form-error">{error}</p>}
-                {success && <p className="boho-form-success">{success}</p>}
+                <FormFeedback type="error" message={error} />
+                <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
 
                 <button type="submit" className="boho-submit-btn" disabled={saving}>
                   {saving ? 'Guardando...' : 'Confirmar Asistencia'}

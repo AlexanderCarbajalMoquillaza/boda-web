@@ -4,6 +4,7 @@ import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
 import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
 import { GiftOptionsList } from './GiftOptionsList'
+import { FormFeedback } from './FormFeedback'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
@@ -471,8 +472,8 @@ export function FloralRomanceTemplate({
                 Mensaje para los novios
                 <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Opcional" rows="3" />
               </label>
-              {error && <p className="form-error" role="alert">{error}</p>}
-              {success && <p className="form-success" role="status">{success}</p>}
+              <FormFeedback type="error" message={error} />
+              <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
               <button className="editorial-submit-btn floral-submit-btn" type="submit" disabled={saving}>
                 {saving ? 'Guardando...' : 'Confirmar asistencia'}
               </button>

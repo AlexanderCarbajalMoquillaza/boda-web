@@ -171,7 +171,8 @@ function PersonalizedInvitationPage() {
       await player.play()
       setMusicOn(true)
     } catch {
-      setError('Pulsa nuevamente el control para reproducir la música.')
+      // El navegador bloqueó el audio: el botón queda en pausa y el invitado puede reintentar.
+      setMusicOn(false)
     }
   }
 
