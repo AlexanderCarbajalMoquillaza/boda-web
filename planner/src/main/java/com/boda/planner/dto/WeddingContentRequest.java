@@ -2,26 +2,28 @@ package com.boda.planner.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 
 public class WeddingContentRequest {
-    @NotBlank private String title;
-    @NotBlank private String partnerOneName;
-    @NotBlank private String partnerTwoName;
+    @Size(max = 160, message = "El título admite máximo 160 caracteres") @NotBlank private String title;
+    @Size(max = 100, message = "El nombre 1 admite máximo 100 caracteres") @NotBlank private String partnerOneName;
+    @Size(max = 100, message = "El nombre 2 admite máximo 100 caracteres") @NotBlank private String partnerTwoName;
     @NotNull private LocalDate weddingDate;
-    private String venueName;
-    private String venueAddress;
+    @Size(max = 160, message = "El nombre del lugar admite máximo 160 caracteres") private String venueName;
+    @Size(max = 255, message = "La dirección admite máximo 255 caracteres") private String venueAddress;
     private String locationsJson = "[]";
     private Integer maxRegisteredGuests;
     private String welcomeMessage;
     private String storyText;
-    private String dressCode;
-    private String dressCodePreset;
-    private String dressCodeImageUrl;
+    @Size(max = 255, message = "El código de vestimenta admite máximo 255 caracteres") private String dressCode;
+    @Size(max = 80, message = "El estilo de vestimenta admite máximo 80 caracteres") private String dressCodePreset;
+    @Size(max = 500, message = "La imagen de vestimenta tiene una dirección demasiado larga") private String dressCodeImageUrl;
     private Boolean showDressCodePalette = false;
     private String dressCodeColorsJson = "[]";
-    private String mapUrl;
-    private String giftRegistryUrl;
+    @Size(max = 500, message = "El enlace del mapa admite máximo 500 caracteres") private String mapUrl;
+    @Size(max = 500, message = "El enlace de la mesa de regalos admite máximo 500 caracteres") private String giftRegistryUrl;
     private String giftOptionsJson = "[]";
     private String scheduleJson = "[]";
     private String faqJson = "[]";
@@ -34,20 +36,20 @@ public class WeddingContentRequest {
     private Boolean showGiftRegistry = true;
     private Boolean showFaq = true;
     private Boolean showTables = true;
-    private String primaryColor = "#7fb3a8";
-    private String accentColor = "#b79a62";
-    private String backgroundColor = "#f4f1ea";
-    private String lateralColor = "#e8efe9";
-    private String templateId = "FLORAL_ROMANCE";
-    private String brideFatherName;
-    private String brideMotherName;
-    private String groomFatherName;
-    private String groomMotherName;
-    private String godfatherName;
-    private String godmotherName;
-    private String welcomeCitation;
-    private String customLogoUrl;
-    private String notificationEmail;
+    @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color principal debe tener formato #RRGGBB") private String primaryColor = "#7fb3a8";
+    @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color de acento debe tener formato #RRGGBB") private String accentColor = "#b79a62";
+    @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color de fondo debe tener formato #RRGGBB") private String backgroundColor = "#f4f1ea";
+    @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color de los laterales debe tener formato #RRGGBB") private String lateralColor = "#e8efe9";
+    @Pattern(regexp = "^$|^(FLORAL_ROMANCE|EDITORIAL_CARDS|EDITORIAL_FLORAL_COMBO|BOHO_CHIC_MINIMAL)$", message = "La plantilla seleccionada no existe") private String templateId = "FLORAL_ROMANCE";
+    @Size(max = 120, message = "El nombre del papá de la novia admite máximo 120 caracteres") private String brideFatherName;
+    @Size(max = 120, message = "El nombre de la mamá de la novia admite máximo 120 caracteres") private String brideMotherName;
+    @Size(max = 120, message = "El nombre del papá del novio admite máximo 120 caracteres") private String groomFatherName;
+    @Size(max = 120, message = "El nombre de la mamá del novio admite máximo 120 caracteres") private String groomMotherName;
+    @Size(max = 120, message = "El nombre del padrino admite máximo 120 caracteres") private String godfatherName;
+    @Size(max = 120, message = "El nombre de la madrina admite máximo 120 caracteres") private String godmotherName;
+    @Size(max = 255, message = "La cita bíblica o referencia admite máximo 255 caracteres") private String welcomeCitation;
+    @Size(max = 500, message = "El logo tiene una dirección demasiado larga") private String customLogoUrl;
+    @Size(max = 255, message = "Los correos de notificación admiten máximo 255 caracteres en total") private String notificationEmail;
 
     public String getNotificationEmail() { return notificationEmail; }
     public void setNotificationEmail(String notificationEmail) { this.notificationEmail = notificationEmail; }

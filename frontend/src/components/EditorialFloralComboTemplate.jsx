@@ -330,7 +330,6 @@ export function EditorialFloralComboTemplate({
                     onClick={() => openMap(ceremonyLocation.mapUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -351,7 +350,6 @@ export function EditorialFloralComboTemplate({
                     onClick={() => openMap(receptionLocation?.mapUrl || mapExternalUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -444,7 +442,6 @@ export function EditorialFloralComboTemplate({
                     rel="noreferrer"
                   >
                     <span>VER MESA DE REGALOS</span>
-                    <span aria-hidden="true">→</span>
                   </a>
                 </div>
               )}

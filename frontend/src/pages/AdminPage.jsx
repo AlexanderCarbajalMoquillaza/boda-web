@@ -1533,9 +1533,9 @@ function AdminPage() {
           <h2>Contenido de la invitación</h2>
           <p className="summary-section">Organiza la información de tu invitación con campos simples. Puedes ocultar cualquier sección sin perder su contenido.</p>
           <div className="wedding-form">
-            <label>Título<input value={contentForm.title || ''} onChange={(event) => setContentForm({ ...contentForm, title: event.target.value })} required /></label>
-            <label>Nombre 1<input value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
-            <label>Nombre 2<input value={contentForm.partnerTwoName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerTwoName: event.target.value })} required /></label>
+            <label>Título<input maxLength={160} value={contentForm.title || ''} onChange={(event) => setContentForm({ ...contentForm, title: event.target.value })} required /></label>
+            <label>Nombre 1<input maxLength={100} value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
+            <label>Nombre 2<input maxLength={100} value={contentForm.partnerTwoName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerTwoName: event.target.value })} required /></label>
             <label>Fecha<input type="date" value={contentForm.weddingDate || ''} onChange={(event) => setContentForm({ ...contentForm, weddingDate: event.target.value })} required /></label>
             <label>Máximo de invitados<input type="number" min="1" value={contentForm.maxRegisteredGuests || 1} onChange={(event) => setContentForm({ ...contentForm, maxRegisteredGuests: Number(event.target.value) })} /></label>
           </div>
@@ -1546,7 +1546,7 @@ function AdminPage() {
             <label>Correo(s) de notificación
               <input
                 type="text"
-                value={contentForm.notificationEmail || ''}
+                maxLength={255} value={contentForm.notificationEmail || ''}
                 onChange={(event) => setContentForm({ ...contentForm, notificationEmail: event.target.value })}
                 placeholder="ejemplo@correo.com, novio@correo.com"
               />
@@ -1565,7 +1565,7 @@ function AdminPage() {
             </label>
             <label>Cita bíblica o referencia (opcional)
               <input
-                value={contentForm.welcomeCitation || ''}
+                maxLength={255} value={contentForm.welcomeCitation || ''}
                 onChange={(event) => setContentForm({ ...contentForm, welcomeCitation: event.target.value })}
                 placeholder="Ejemplo: Colosenses 3:14"
               />
@@ -1616,14 +1616,14 @@ function AdminPage() {
                 <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--text-color)' }}>Novia</h4>
                 <label>Mamá de la novia
                   <input
-                    value={contentForm.brideMotherName || ''}
+                    maxLength={120} value={contentForm.brideMotherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, brideMotherName: e.target.value })}
                     placeholder="Nombre de la mamá"
                   />
                 </label>
                 <label>Papá de la novia
                   <input
-                    value={contentForm.brideFatherName || ''}
+                    maxLength={120} value={contentForm.brideFatherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, brideFatherName: e.target.value })}
                     placeholder="Nombre del papá"
                   />
@@ -1634,14 +1634,14 @@ function AdminPage() {
                 <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--text-color)' }}>Novio</h4>
                 <label>Mamá del novio
                   <input
-                    value={contentForm.groomMotherName || ''}
+                    maxLength={120} value={contentForm.groomMotherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, groomMotherName: e.target.value })}
                     placeholder="Nombre de la mamá"
                   />
                 </label>
                 <label>Papá del novio
                   <input
-                    value={contentForm.groomFatherName || ''}
+                    maxLength={120} value={contentForm.groomFatherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, groomFatherName: e.target.value })}
                     placeholder="Nombre del papá"
                   />
@@ -1652,14 +1652,14 @@ function AdminPage() {
                 <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--text-color)' }}>Padrinos</h4>
                 <label>Madrina de boda
                   <input
-                    value={contentForm.godmotherName || ''}
+                    maxLength={120} value={contentForm.godmotherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, godmotherName: e.target.value })}
                     placeholder="Nombre de la madrina"
                   />
                 </label>
                 <label>Padrino de boda
                   <input
-                    value={contentForm.godfatherName || ''}
+                    maxLength={120} value={contentForm.godfatherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, godfatherName: e.target.value })}
                     placeholder="Nombre del padrino"
                   />
@@ -1671,7 +1671,7 @@ function AdminPage() {
           <section className="content-editor-block">
             <h3>Código de vestimenta</h3>
             <p className="editor-hint">Escribe la indicación que verán los invitados y usa una imagen propia o una URL de imagen. No se impondrá ninguna ilustración predeterminada.</p>
-            <label>Descripción para invitados<textarea value={contentForm.dressCode || ''} onChange={(event) => setContentForm({ ...contentForm, dressCode: event.target.value, dressCodePreset: '' })} placeholder="Ejemplo: Formal. Mujeres: vestido largo. Hombres: traje oscuro." rows="3" /></label>
+            <label>Descripción para invitados<textarea maxLength={255} value={contentForm.dressCode || ''} onChange={(event) => setContentForm({ ...contentForm, dressCode: event.target.value, dressCodePreset: '' })} placeholder="Ejemplo: Formal. Mujeres: vestido largo. Hombres: traje oscuro." rows="3" /></label>
             <div className="dress-code-upload">
               <label>Subir imagen desde tu equipo<input type="file" accept="image/*" onChange={(event) => setDressCodeImageFile(event.target.files?.[0] || null)} /></label>
               <button type="button" className="secondary-button upload-image-button" onClick={handleDressCodeImageUpload} disabled={uploadingDressCode}>{uploadingDressCode ? 'Cargando imagen...' : 'Cargar imagen'}</button>
@@ -1852,8 +1852,8 @@ function AdminPage() {
             <div className="palette-controls-grid">
               <ColorFieldControl
                 label="Color principal"
-                badge="Botones y Énfasis"
-                purpose="Botones principales ('Ver Invitación', 'Confirmar asistencia'), tarjeta destacada de regalos y elementos de énfasis"
+                badge="Botones"
+                purpose="Botones de la invitación en todas las plantillas: 'Ver invitación', 'Confirmar asistencia', 'Ver mapa', 'Copiar' y 'Abrir enlace'. Se oscurece un poco para que el texto se lea bien."
                 value={contentForm.primaryColor || '#7FB3A8'}
                 onChange={(val) => setContentForm({ ...contentForm, primaryColor: val })}
               />
@@ -1873,8 +1873,8 @@ function AdminPage() {
               />
               <ColorFieldControl
                 label="Color de los laterales"
-                badge="Bordes y Fondo Exterior"
-                purpose="Fondo que rodea y enmarca la invitación en computadoras y tablets (laterales izquierdo y derecho)"
+                badge="Fondo detrás de las tarjetas"
+                purpose="Fondo que rodea las tarjetas de la invitación (en celular y computadora) y los bordes laterales en pantallas grandes. Usa un tono suave para que el texto se lea bien."
                 value={contentForm.lateralColor || '#E8EFE9'}
                 onChange={(val) => setContentForm({ ...contentForm, lateralColor: val })}
               />
