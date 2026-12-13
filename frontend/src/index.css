@@ -5003,3 +5003,27 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 
 /* Portada: si la letra caligráfica no carga o los nombres son largos, pasan a 2 líneas en vez de cortarse */
 .cover-couple { flex-wrap: wrap; max-width: 100%; row-gap: 0; }
+
+/* ============================================================
+   BOTONES CON EL "COLOR PRINCIPAL" EN TODAS LAS PLANTILLAS
+   (así lo promete el panel: "Botones y Énfasis"). Se oscurece un poco
+   para que el texto blanco siempre se lea bien, aunque el color sea claro.
+   ============================================================ */
+.personalized-page {
+  --inv-btn: color-mix(in srgb, var(--primary-color, #7fb3a8) 72%, #1f2421);
+  --inv-btn-soft: color-mix(in srgb, var(--primary-color, #7fb3a8) 12%, #ffffff);
+}
+.personalized-page :is(.editorial-cover-button, .editorial-submit-btn, .editorial-submit-pill-btn, .boho-submit-btn, .boho-terracotta-btn, .access-pass-prominent-btn, .banking-copy-action-btn, .boho-copy-btn):not(.is-link):not(.is-copied) {
+  color: #fff;
+  background: var(--inv-btn);
+  border-color: var(--inv-btn);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--inv-btn) 26%, transparent);
+}
+.personalized-page :is(.banking-copy-action-btn, .boho-copy-btn).is-link,
+.personalized-page .gift-registry-action-btn { color: var(--inv-btn); background: #fff; border: 1px solid var(--inv-btn); }
+.personalized-page :is(.banking-copy-action-btn, .boho-copy-btn).is-link:hover,
+.personalized-page .gift-registry-action-btn:hover { color: #fff; background: var(--inv-btn); }
+.personalized-page .moment-map-action-btn { color: var(--inv-btn); background: var(--inv-btn-soft); border: 1px solid color-mix(in srgb, var(--inv-btn) 45%, transparent); }
+.personalized-page .moment-map-action-btn:hover { color: #fff; background: var(--inv-btn); border-color: var(--inv-btn); }
+.personalized-page :is(.editorial-submit-btn, .editorial-submit-pill-btn, .boho-submit-btn, .editorial-cover-button):focus-visible { outline: 2px solid var(--inv-btn); outline-offset: 3px; }
+.personalized-page .editorial-form-field :is(input, select, textarea):focus { border-color: var(--inv-btn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color, #7fb3a8) 25%, transparent); }

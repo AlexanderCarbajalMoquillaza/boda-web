@@ -1852,8 +1852,8 @@ function AdminPage() {
             <div className="palette-controls-grid">
               <ColorFieldControl
                 label="Color principal"
-                badge="Botones y Énfasis"
-                purpose="Botones principales ('Ver Invitación', 'Confirmar asistencia'), tarjeta destacada de regalos y elementos de énfasis"
+                badge="Botones"
+                purpose="Botones de la invitación en todas las plantillas: 'Ver invitación', 'Confirmar asistencia', 'Ver mapa', 'Copiar' y 'Abrir enlace'. Se oscurece un poco para que el texto se lea bien."
                 value={contentForm.primaryColor || '#7FB3A8'}
                 onChange={(val) => setContentForm({ ...contentForm, primaryColor: val })}
               />
@@ -1873,8 +1873,8 @@ function AdminPage() {
               />
               <ColorFieldControl
                 label="Color de los laterales"
-                badge="Bordes y Fondo Exterior"
-                purpose="Fondo que rodea y enmarca la invitación en computadoras y tablets (laterales izquierdo y derecho)"
+                badge="Fondo detrás de las tarjetas"
+                purpose="Fondo que rodea las tarjetas de la invitación (en celular y computadora) y los bordes laterales en pantallas grandes. Usa un tono suave para que el texto se lea bien."
                 value={contentForm.lateralColor || '#E8EFE9'}
                 onChange={(val) => setContentForm({ ...contentForm, lateralColor: val })}
               />
