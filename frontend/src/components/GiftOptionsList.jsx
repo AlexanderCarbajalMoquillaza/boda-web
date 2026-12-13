@@ -57,7 +57,6 @@ export function GiftOptionsList({ options, rowClassName, infoClassName, labelCla
             aria-label={`Abrir ${label} en una pestaña nueva`}
           >
             <span>Abrir enlace</span>
-            <span aria-hidden="true">↗</span>
           </a>
         ) : details ? (
           <button

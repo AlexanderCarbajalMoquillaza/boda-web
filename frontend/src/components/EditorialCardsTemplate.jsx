@@ -336,7 +336,6 @@ export function EditorialCardsTemplate({
                     onClick={() => openMap(ceremonyLocation.mapUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -356,7 +355,6 @@ export function EditorialCardsTemplate({
                     onClick={() => openMap(receptionLocation?.mapUrl || mapExternalUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -454,7 +452,6 @@ export function EditorialCardsTemplate({
                     rel="noreferrer"
                   >
                     <span>VER MESA DE REGALOS</span>
-                    <span aria-hidden="true">→</span>
                   </a>
                 </div>
               )}

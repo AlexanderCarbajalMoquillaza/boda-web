@@ -152,7 +152,7 @@ public class Wedding {
     @Column(name = "godmother_name", length = 120)
     private String godmotherName;
 
-    @Column(name = "welcome_citation", length = 120)
+    @Column(name = "welcome_citation", length = 255)
     private String welcomeCitation;
 
     @Column(name = "custom_logo_url", length = 500)
