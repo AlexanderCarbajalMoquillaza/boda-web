@@ -4825,3 +4825,58 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 
 
 
+
+/* ============================================================
+   PANEL ADMIN: AJUSTES MÓVIL, AVISOS, GUARDADO Y CONTRASTE
+   ============================================================ */
+
+/* Contraste AA (≥ 4.5:1) para acciones del panel, sin tocar la paleta de la invitación */
+.admin-page { --admin-action: #457368; --admin-action-hover: #3a6258; }
+.admin-page .primary-button { background: var(--admin-action); border-color: var(--admin-action); }
+.admin-page .primary-button:hover:not(:disabled) { background: var(--admin-action-hover); filter: none; }
+.admin-page .secondary-button, .admin-tabs button.active { color: var(--admin-action); }
+.admin-tabs button.active { border-bottom-color: var(--admin-action); font-weight: 600; }
+.admin-page .filter-pill.active:not(.alert-pill) { background: var(--admin-action); border-color: var(--admin-action); }
+.admin-page :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--admin-action); outline-offset: 2px; }
+
+/* Pestañas en una sola fila deslizable */
+.admin-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.admin-tabs button { flex-shrink: 0; white-space: nowrap; }
+
+/* Nada del panel puede ser más ancho que la pantalla */
+.admin-panel { min-width: 0; }
+.admin-panel :is(form, section, div, label, fieldset) { min-width: 0; }
+.admin-panel :is(input, select, textarea) { max-width: 100%; min-width: 0; }
+.admin-panel code { overflow-wrap: anywhere; word-break: break-all; white-space: normal; }
+.admin-panel .table-responsive { max-width: 100%; }
+
+@media (max-width: 700px) {
+  .admin-page { padding: 16px 10px 32px; }
+  .admin-panel { padding: 22px 16px; }
+  .admin-panel h2 { margin-top: 32px; font-size: 1.6rem; overflow-wrap: anywhere; }
+  .admin-panel .reports-section { padding: 16px 0; border: 0; box-shadow: none; background: transparent; }
+  .report-search-box { min-width: 0; width: 100%; }
+  .report-filter-bar { align-items: stretch; }
+  .report-filter-bar > * { max-width: 100%; }
+  .report-filter-pills { overflow-x: auto; flex-wrap: nowrap; }
+  .report-checkin-counter { align-self: flex-start; white-space: normal; }
+}
+
+/* Avisos de éxito / error visibles en cualquier pestaña */
+.admin-notice-region { position: fixed; top: 16px; left: 50%; z-index: 10000; display: grid; gap: 8px; width: min(92vw, 520px); transform: translateX(-50%); pointer-events: none; }
+.admin-notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px 12px 16px; border-radius: 10px; box-shadow: 0 10px 28px rgba(30, 40, 38, 0.16); font-family: Arial, sans-serif; font-size: 0.9rem; line-height: 1.4; pointer-events: auto; animation: admin-notice-in 220ms ease-out; }
+.admin-notice-success { border: 1px solid #9cc9b4; color: #1d5a3c; background: #eef8f2; }
+.admin-notice-error { border: 1px solid #f0b4ad; color: #9b1c1c; background: #fdf0ee; }
+.admin-notice button { flex-shrink: 0; min-width: 28px; min-height: 28px; border: 0; border-radius: 6px; color: inherit; background: transparent; cursor: pointer; font-size: 1.2rem; line-height: 1; }
+.admin-notice button:hover { background: rgba(0, 0, 0, 0.06); }
+@keyframes admin-notice-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .admin-notice { animation: none; } }
+
+/* Barra fija para guardar el contenido (fixed: #root usa overflow-x hidden y anula sticky) */
+.content-form { padding-bottom: 84px; }
+.content-save-bar { position: fixed; bottom: 0; left: 50%; z-index: 50; display: flex; justify-content: flex-end; width: min(100%, 900px); padding: 12px 40px calc(12px + env(safe-area-inset-bottom)); border: 1px solid #d9e2df; border-bottom: 0; background: rgba(255, 253, 251, 0.96); box-shadow: 0 -6px 18px rgba(30, 40, 38, 0.06); transform: translateX(-50%); backdrop-filter: blur(6px); }
+.content-save-bar .primary-button { margin: 0; }
+@media (max-width: 700px) {
+  .content-save-bar { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-inline: 0; }
+  .content-save-bar .primary-button { width: 100%; }
+}

@@ -387,7 +387,7 @@ function AdminPage() {
 
   useEffect(() => {
     if (!message && !error) return undefined
-    const timer = window.setTimeout(() => { setMessage(''); setError('') }, 4000)
+    const timer = window.setTimeout(() => { setMessage(''); setError('') }, error ? 8000 : 4000)
     return () => window.clearTimeout(timer)
   }, [message, error])
 
@@ -731,7 +731,7 @@ function AdminPage() {
           return grp
         })
       )
-      alert('No se pudo actualizar el estado de ingreso. Revisa tu conexión.')
+      setError('No se pudo actualizar el estado de ingreso. Revisa tu conexión.')
     }
   }
 
@@ -1288,13 +1288,28 @@ function AdminPage() {
           <button className="secondary-button" type="button" onClick={() => setActiveTab('new')}>+ Nueva boda</button>
         </div>
         <nav className="admin-tabs" aria-label="Secciones del panel">
-          <button className={activeTab === 'summary' ? 'active' : ''} type="button" onClick={() => setActiveTab('summary')}>Resumen</button>
-          <button className={activeTab === 'reports' ? 'active' : ''} type="button" onClick={() => setActiveTab('reports')}>Reportes &amp; Puerta</button>
-          <button className={activeTab === 'photos' ? 'active' : ''} type="button" onClick={() => setActiveTab('photos')}>Galería</button>
-          <button className={activeTab === 'music' ? 'active' : ''} type="button" onClick={() => setActiveTab('music')}>Música</button>
-          <button className={activeTab === 'groups' ? 'active' : ''} type="button" onClick={() => setActiveTab('groups')}>Grupos familiares</button>
-          <button className={activeTab === 'content' ? 'active' : ''} type="button" onClick={() => setActiveTab('content')}>Contenido</button>
+          <button className={activeTab === 'summary' ? 'active' : ''} aria-current={activeTab === 'summary' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('summary'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Resumen</button>
+          <button className={activeTab === 'reports' ? 'active' : ''} aria-current={activeTab === 'reports' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('reports'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Reportes &amp; Puerta</button>
+          <button className={activeTab === 'photos' ? 'active' : ''} aria-current={activeTab === 'photos' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('photos'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Galería</button>
+          <button className={activeTab === 'music' ? 'active' : ''} aria-current={activeTab === 'music' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('music'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Música</button>
+          <button className={activeTab === 'groups' ? 'active' : ''} aria-current={activeTab === 'groups' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('groups'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Grupos familiares</button>
+          <button className={activeTab === 'content' ? 'active' : ''} aria-current={activeTab === 'content' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('content'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Contenido</button>
         </nav>
+
+        <div className="admin-notice-region" aria-live="polite" role="status">
+          {message && (
+            <div className="admin-notice admin-notice-success">
+              <span>{message}</span>
+              <button type="button" onClick={() => setMessage('')} aria-label="Cerrar aviso">×</button>
+            </div>
+          )}
+          {error && (
+            <div className="admin-notice admin-notice-error" role="alert">
+              <span>{error}</span>
+              <button type="button" onClick={() => setError('')} aria-label="Cerrar aviso">×</button>
+            </div>
+          )}
+        </div>
 
         {activeTab === 'new' && <form className="wedding-form" onSubmit={handleCreateWedding}>
           <h2>Nueva boda</h2>
@@ -1318,8 +1333,6 @@ function AdminPage() {
           </select></label>
           <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Subiendo...' : 'Subir foto'}</button>
         </form>
-        {message && <p className="form-success">{message}</p>}
-        {error && <p className="form-error">{error}</p>}
         {photoSections.map(([section, label]) => <section className="photo-section" key={section}>
           <div className="photo-section-heading"><h3>{label}</h3><span>{photos.filter((photo) => photo.section === section).length} fotos</span></div>
           <div className="admin-gallery">
@@ -1397,8 +1410,6 @@ function AdminPage() {
                 {loading ? 'Subiendo audio...' : currentAudio ? 'Reemplazar y guardar canción' : 'Guardar y subir canción'}
               </button>
             </form>
-            {message && <p className="form-success">{message}</p>}
-            {error && <p className="form-error">{error}</p>}
           </section>
         )}
 
@@ -1521,8 +1532,6 @@ function AdminPage() {
         {activeTab === 'content' && <form className="content-form" onSubmit={handleSaveContent} noValidate>
           <h2>Contenido de la invitación</h2>
           <p className="summary-section">Organiza la información de tu invitación con campos simples. Puedes ocultar cualquier sección sin perder su contenido.</p>
-          {message && <p className="form-success" style={{ padding: '12px 16px', background: '#eaf5ea', color: '#1b6329', borderRadius: '8px', fontWeight: 600, margin: '10px 0' }}>{message}</p>}
-          {error && <p className="form-error" style={{ padding: '12px 16px', background: '#fdeeed', color: '#b91c1c', borderRadius: '8px', fontWeight: 600, margin: '10px 0' }}>{error}</p>}
           <div className="wedding-form">
             <label>Título<input value={contentForm.title || ''} onChange={(event) => setContentForm({ ...contentForm, title: event.target.value })} required /></label>
             <label>Nombre 1<input value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
@@ -1876,14 +1885,14 @@ function AdminPage() {
           <div className="repeat-editor"><div className="repeat-heading"><h3>Mesas</h3><button type="button" className="secondary-button" onClick={() => setTableItems([...tableItems, { name: '', capacity: '', guestIds: [] }])}>+ Añadir mesa</button></div>{tableItems.map((item, index) => <div className="repeat-row" key={`table-${index}`}><input placeholder="Nombre de mesa" value={item.name || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, name: event.target.value } : current))} /><input type="number" min="1" placeholder="Capacidad" value={item.capacity || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, capacity: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setTableItems(tableItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <section className="seat-planner"><div className="repeat-heading"><div><h3>Asignación de invitados</h3><p className="seat-help">Arrastra a los invitados confirmados hacia una mesa o usa el selector. La distribución se guarda junto con la boda.</p></div></div><div className="seat-layout"><div className="seat-guest-list"><h4>Sin mesa</h4>{confirmedGuests.filter((guest) => !tableItems.some((table) => (table.guestIds || []).some((id) => String(id) === String(guest.id)))).map((guest) => <article className="seat-guest" draggable key={guest.id} onDragStart={(event) => event.dataTransfer.setData('guestId', String(guest.id))}><strong>{guest.fullName}</strong><small>{guest.groupName}</small><select value="" onChange={(event) => event.target.value && assignGuestToTable(guest.id, Number(event.target.value))}><option value="">Asignar mesa...</option>{tableItems.map((table, index) => <option value={index} key={index}>{table.name || `Mesa ${index + 1}`}</option>)}</select></article>)}{confirmedGuests.filter((guest) => !tableItems.some((table) => (table.guestIds || []).some((id) => String(id) === String(guest.id)))).length === 0 && <p className="seat-empty">Todos los confirmados tienen mesa.</p>}</div><div className="seat-tables">{tableItems.map((table, index) => { const seatedGuests = confirmedGuests.filter((guest) => (table.guestIds || []).some((id) => String(id) === String(guest.id))); return <article className="seat-table" key={`seat-${index}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const guestId = event.dataTransfer.getData('guestId'); if (guestId) assignGuestToTable(guestId, index) }}><div className="seat-table-heading"><strong>{table.name || `Mesa ${index + 1}`}</strong><span>{seatedGuests.length}/{table.capacity || '∞'}</span></div>{seatedGuests.map((guest) => <div className="seated-guest" key={guest.id}><span>{guest.fullName}</span><button type="button" className="remove-button" onClick={() => removeGuestFromTables(guest.id)} aria-label={`Quitar a ${guest.fullName}`}>Quitar</button></div>)}{seatedGuests.length === 0 && <p className="seat-empty">Suelta aquí un invitado</p>}</article>})}</div></div></section>
           <div className="visibility-grid"><strong>Secciones visibles</strong>{[['showWelcome', 'Bienvenida'], ['showStory', 'Historia'], ['showSchedule', 'Agenda'], ['showDressCode', 'Vestimenta'], ['showLocation', 'Ubicación'], ['showGiftRegistry', 'Regalos'], ['showFaq', 'Preguntas frecuentes'], ['showTables', 'Mesas']].map(([field, label]) => <label className="check-label" key={field}><input type="checkbox" checked={contentForm[field] !== false} onChange={(event) => setContentForm({ ...contentForm, [field]: event.target.checked })} />{label}</label>)}</div>
-          <button className="primary-button" id="save-content-btn" type="submit" onClick={handleSaveContent} disabled={savingContent}>
-            {savingContent ? 'Guardando contenido...' : 'Guardar contenido'}
-          </button>
-          {message && <p className="form-success">{message}</p>}
-          {error && (
+          <div className="content-save-bar">
+            <button className="primary-button" id="save-content-btn" type="submit" onClick={handleSaveContent} disabled={savingContent}>
+              {savingContent ? 'Guardando contenido...' : 'Guardar contenido'}
+            </button>
+          </div>
+          {sessionExpired && (
             <div className="form-error-block" style={{ marginTop: '12px' }}>
-              <p className="form-error">{error}</p>
-              {sessionExpired && (
+              {(
                 <div className="reauth-modal-inline" style={{ marginTop: '12px', padding: '16px 20px', background: '#faf6f0', border: '1.5px solid var(--accent-color, #c17a56)', borderRadius: '12px', boxShadow: '0 4px 14px rgba(0,0,0,0.08)' }}>
                   <h4 style={{ margin: '0 0 6px', color: '#2c2523', fontSize: '1rem', fontWeight: 600 }}>Renovar sesión para guardar</h4>
                   <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: '#6d6159' }}>
