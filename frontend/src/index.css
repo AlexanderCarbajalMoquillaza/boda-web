@@ -5243,3 +5243,90 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .email-chips-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .email-chips-hint { margin: 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.8rem; }
 .email-chips-hint.is-error { color: #a3362b; font-weight: 600; }
+
+/* ===== Gestión de usuarios (administrador) ===== */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.users-manager { margin-top: 40px; }
+.users-manager-head h2 { margin: 0 0 6px; }
+.users-toolbar { display: grid; gap: 12px; margin: 16px 0; }
+.users-search input { width: 100%; }
+.users-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.users-filter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1px solid #c9d6d2; border-radius: 999px; color: #2f3a37; background: #fff; font-family: Arial, sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
+.users-filter-chip:hover { border-color: #457368; }
+.users-filter-chip.is-active { border-color: #457368; color: #fff; background: #457368; }
+.users-filter-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); font-size: 0.75rem; text-align: center; }
+.users-filter-chip.is-active .users-filter-count { background: rgba(255, 255, 255, 0.22); }
+.users-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.user-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; padding: 16px 18px; border: 1px solid #e3e9e7; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(38, 52, 48, 0.04); font-family: Arial, sans-serif; }
+.user-card.is-disabled { border-style: dashed; background: #faf8f6; }
+.user-card-main { display: grid; gap: 4px; min-width: 0; flex: 1 1 240px; }
+.user-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.user-card-title strong { color: #2f3a37; font-family: Georgia, serif; font-size: 1.08rem; }
+.user-status { padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.user-status.is-active { color: #14532d; background: #dcf3e5; }
+.user-status.is-disabled { color: #7c2d12; background: #fde7d8; }
+.user-card-email { color: #2f3a37; font-size: 0.9rem; overflow-wrap: anywhere; }
+.user-card-meta { color: #5f6b67; font-size: 0.8rem; line-height: 1.45; }
+.user-card-reason { margin-top: 4px; padding: 8px 10px; border-left: 3px solid #d97706; border-radius: 8px; color: #7c2d12; background: #fff7ed; font-size: 0.82rem; }
+.user-card-actions { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
+.group-action-btn:disabled { opacity: 0.55; cursor: wait; }
+.group-action-btn.is-warning { border-color: #f3d3a8; color: #8a4b0b; background: #fff8ee; }
+.group-action-btn.is-warning:hover { border-color: #e6b26b; background: #fdecd3; }
+.group-action-btn.is-success { border-color: #a9d8bd; color: #14532d; background: #ecf8f1; }
+.group-action-btn.is-success:hover { border-color: #6fbf93; background: #dcf3e5; }
+.users-empty, .users-admins-note { margin: 12px 0 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.85rem; }
+.reason-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.reason-options legend { margin-bottom: 8px; padding: 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.82rem; font-weight: 600; }
+.admin-page .admin-panel .reason-chip, .reason-chip { display: inline-flex; flex-direction: row; align-items: center; margin: 0; padding: 8px 14px; border: 1px solid #c9d6d2; border-radius: 999px; color: #2f3a37; background: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
+.reason-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.reason-chip.is-selected { border-color: #8a4b0b; color: #8a4b0b; background: #fff3e2; }
+.reason-chip:focus-within { outline: 2px solid #457368; outline-offset: 2px; }
+.admin-page .primary-button.is-warning-btn { border-color: #9a4f0c; background: #9a4f0c; box-shadow: 0 6px 16px rgba(154, 79, 12, 0.22); }
+.admin-page .primary-button.is-warning-btn:hover:not(:disabled) { background: #803f08; }
+@media (min-width: 700px) { .users-toolbar { grid-template-columns: 1fr auto; align-items: center; } }
+
+/* ===== Administrador: gestión de bodas ===== */
+.admin-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 16px 0 24px; }
+.admin-header-actions > * { margin: 0 !important; }
+.admin-mode-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 18px; padding: 12px 14px; border: 1px solid #f1d6a8; border-radius: 12px; color: #5b3a0c; background: #fff8ec; font-family: Arial, sans-serif; font-size: 0.88rem; line-height: 1.45; }
+.admin-mode-badge { padding: 3px 10px; border-radius: 999px; color: #fff; background: #9a4f0c; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+.wedding-picker { display: grid; gap: 8px; margin: 0 0 8px; }
+.admin-page .admin-panel .wedding-picker label { margin: 0; }
+.admin-page .admin-panel .wedding-picker > label:not(.wedding-picker-search) { color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.82rem; font-weight: 600; }
+.group-action-btn.is-primary { border-color: #457368; color: #fff; background: #457368; }
+.group-action-btn.is-primary:hover { border-color: #3a6258; background: #3a6258; }
+a.group-action-btn { text-decoration: none; }
+.user-status.is-neutral { color: #475569; background: #e9eef2; }
+
+/* ===== Alineación uniforme de grupos de botones (panel) ===== */
+/* Misma altura para todos los botones de acción del panel */
+.admin-page :is(.primary-button, .secondary-button, .admin-ghost-btn, .export-btn, .print-btn, .door-copy-btn, .door-share-btn-row > *) { min-height: 44px; box-sizing: border-box; }
+.admin-page :is(.reports-action-buttons, .door-share-btn-row) > * { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; line-height: 1.2; text-align: center; }
+.admin-page :is(.admin-header-actions, .reports-action-buttons, .door-share-btn-row, .user-card-actions, .group-card-actions) { align-items: stretch; }
+.admin-page :is(.user-card-actions, .group-card-actions) > * { justify-content: center; }
+
+/* Pestañas internas de Reportes: una sola fila deslizable, como las pestañas principales */
+.admin-page .reports-subnav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.admin-page .reports-subnav > * { flex-shrink: 0; white-space: nowrap; }
+
+/* En celular: los grupos que no caben en una fila se reparten en columnas iguales */
+@media (max-width: 600px) {
+  .admin-page :is(.admin-header-actions, .reports-action-buttons, .door-share-btn-row, .admin-modal-actions) { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .admin-page :is(.user-card-actions, .group-card-actions) { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); width: 100%; }
+  .admin-page :is(.admin-header-actions, .reports-action-buttons, .door-share-btn-row, .admin-modal-actions, .user-card-actions, .group-card-actions) > * { width: 100%; white-space: normal; }
+  .admin-page .quick-palette-pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-page .quick-palette-pills > * { justify-content: flex-start; min-width: 0; }
+}
+.admin-page .door-share-btn-row > * { align-self: stretch; height: auto; }
+.admin-page .quick-palette-pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+
+/* Mesas (Floral): nombre y capacidad en la misma línea */
+.tables-section .table-list article { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.tables-section .table-list article :is(h3, p) { margin: 0; }
+
+/* Botones de regalos: mismo ancho y alto en todas las plantillas para que queden alineados */
+.personalized-page :is(.banking-copy-action-btn, .boho-copy-btn) { display: inline-flex; align-items: center; justify-content: center; min-width: 136px; min-height: 40px; box-sizing: border-box; }
+@media (max-width: 600px) {
+  .admin-page :is(.admin-header-actions, .reports-action-buttons, .door-share-btn-row, .admin-modal-actions) > * { padding-inline: 12px; }
+  .admin-page .admin-header-actions > * { white-space: nowrap; }
+}

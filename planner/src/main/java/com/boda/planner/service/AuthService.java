@@ -29,6 +29,13 @@ public class AuthService {
             throw new BusinessRuleException("Credenciales invalidas");
         }
 
+        if (!user.isActive()) {
+            throw new BusinessRuleException("Tu cuenta está desactivada. Escríbele al administrador de la plataforma para reactivarla.");
+        }
+
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        appUserRepository.save(user);
+
         String token = jwtService.generateToken(user);
         return new LoginResponse(token, user.getId(), user.getFullName(), user.getEmail(), user.getRole());
     }

@@ -64,6 +64,10 @@ public class PasswordResetService {
             log.info("Solicitud de recuperación para un correo no registrado");
             return;
         }
+        if (!user.isActive()) {
+            log.info("Solicitud de recuperación ignorada: la cuenta {} está desactivada", user.getId());
+            return;
+        }
 
         LocalDateTime now = LocalDateTime.now();
         boolean tooSoon = tokenRepository.findFirstByUserOrderByCreatedAtDesc(user)
@@ -122,6 +126,9 @@ public class PasswordResetService {
         }
 
         AppUser user = token.getUser();
+        if (!user.isActive()) {
+            throw new BusinessRuleException("Tu cuenta está desactivada. Escríbele al administrador de la plataforma.");
+        }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         user.setUpdatedAt(now);
         appUserRepository.save(user);

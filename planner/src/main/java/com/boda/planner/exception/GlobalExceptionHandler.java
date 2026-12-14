@@ -22,9 +22,14 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException exception, HttpServletRequest request) {
         log.warn("Dato rechazado por la base de datos en {}: {}", request.getRequestURI(), exception.getMostSpecificCause().getMessage());
         String detail = String.valueOf(exception.getMostSpecificCause().getMessage());
-        String message = detail.contains("value too long")
-                ? "Uno de los textos es demasiado largo. Acórtalo e inténtalo de nuevo."
-                : "No se pudo guardar porque algún dato no es válido o ya existe.";
+        String message;
+        if (detail.contains("value too long")) {
+            message = "Uno de los textos es demasiado largo. Acórtalo e inténtalo de nuevo.";
+        } else if (detail.contains("foreign key") || detail.contains("violates foreign key")) {
+            message = "No se puede eliminar porque todavía tiene información relacionada (por ejemplo, una boda o invitados).";
+        } else {
+            message = "No se pudo guardar porque algún dato no es válido o ya existe.";
+        }
         ApiError apiError = new ApiError(HttpStatus.BAD_REQUEST.value(), message, request.getRequestURI());
         return ResponseEntity.badRequest().body(apiError);
     }

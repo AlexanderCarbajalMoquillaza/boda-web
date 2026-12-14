@@ -49,7 +49,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             appUserRepository.findByEmail(email).ifPresentOrElse(
-                    this::authenticate,
+                    user -> {
+                        if (user.isActive()) {
+                            authenticate(user);
+                        } else {
+                            log.info("Sesión rechazada: la cuenta {} está desactivada", user.getId());
+                        }
+                    },
                     () -> log.warn("JWT válido, pero no existe un usuario para el correo del token")
             );
         } else if (email == null) {
