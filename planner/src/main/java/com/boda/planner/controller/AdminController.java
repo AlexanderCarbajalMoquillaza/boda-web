@@ -96,6 +96,16 @@ public class AdminController {
             throw new BusinessRuleException("No puedes eliminar tu propia cuenta de administrador");
         }
 
+        java.util.List<com.boda.planner.model.Wedding> ownedWeddings = weddingRepository.findByOwnerUserId(user.getId());
+        if (!ownedWeddings.isEmpty()) {
+            String titles = ownedWeddings.stream()
+                    .map(w -> "«" + w.getTitle() + "»")
+                    .collect(java.util.stream.Collectors.joining(", "));
+            throw new BusinessRuleException("No se puede eliminar la cuenta de " + user.getFullName()
+                    + " porque tiene " + (ownedWeddings.size() == 1 ? "la boda " : "las bodas ") + titles
+                    + " con sus invitados y confirmaciones. Para no perder esos datos, la cuenta se mantiene.");
+        }
+
         passwordResetService.deleteTokensOf(user);
         userRepository.delete(user);
         return Map.of("message", "Usuario eliminado correctamente");

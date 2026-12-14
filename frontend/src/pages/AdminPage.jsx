@@ -1136,12 +1136,8 @@ function AdminPage() {
             </button>
           </div>
 
-          {adminSuccess && (
-            <p className="form-success" style={{ padding: '14px', background: '#eaf4ee', border: '1px solid #7fb3a8', color: '#2d6053', margin: '16px 0', borderRadius: '4px' }}>
-              {adminSuccess}
-            </p>
-          )}
-          {adminError && <p className="form-error" style={{ margin: '16px 0' }}>{adminError}</p>}
+          <FormFeedback type="success" message={adminSuccess} />
+          <FormFeedback type="error" message={adminError} title="No se pudo completar" />
 
           {adminOverview && (
             <>
