@@ -40,6 +40,10 @@ public class WeddingContentRequest {
     @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color de acento debe tener formato #RRGGBB") private String accentColor = "#b79a62";
     @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color de fondo debe tener formato #RRGGBB") private String backgroundColor = "#f4f1ea";
     @Pattern(regexp = "^$|^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$", message = "El color de los laterales debe tener formato #RRGGBB") private String lateralColor = "#e8efe9";
+    @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontNames;
+    @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontGuest;
+    @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontTitles;
+    @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontText;
     @Pattern(regexp = "^$|^(FLORAL_ROMANCE|EDITORIAL_CARDS|EDITORIAL_FLORAL_COMBO|BOHO_CHIC_MINIMAL)$", message = "La plantilla seleccionada no existe") private String templateId = "FLORAL_ROMANCE";
     @Size(max = 120, message = "El nombre del papá de la novia admite máximo 120 caracteres") private String brideFatherName;
     @Size(max = 120, message = "El nombre de la mamá de la novia admite máximo 120 caracteres") private String brideMotherName;
@@ -120,6 +124,14 @@ public class WeddingContentRequest {
     public void setBackgroundColor(String value) { this.backgroundColor = value; }
     public String getLateralColor() { return lateralColor; }
     public void setLateralColor(String value) { this.lateralColor = value; }
+    public String getFontNames() { return fontNames; }
+    public void setFontNames(String value) { this.fontNames = value; }
+    public String getFontGuest() { return fontGuest; }
+    public void setFontGuest(String value) { this.fontGuest = value; }
+    public String getFontTitles() { return fontTitles; }
+    public void setFontTitles(String value) { this.fontTitles = value; }
+    public String getFontText() { return fontText; }
+    public void setFontText(String value) { this.fontText = value; }
     public String getTemplateId() { return templateId; }
     public void setTemplateId(String value) { this.templateId = value; }
 
