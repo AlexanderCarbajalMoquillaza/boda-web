@@ -5443,3 +5443,30 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 .boho-story-text { max-width: 520px; margin: 0 auto 16px; color: #5c5148; font-family: Georgia, serif; font-size: 1rem; line-height: 1.7; white-space: pre-line; }
 .boho-story-grid { padding: 0 6px; }
 .photo-section-hint { margin: -4px 0 12px; color: #68736f; font-family: Arial, sans-serif; font-size: 0.8rem; line-height: 1.4; }
+
+/* ==========================================================================
+   FLORES DE LA PORTADA MÁS GRANDES (todas las plantillas, pedido de los novios)
+   ========================================================================== */
+:is(.cover-floral-image, .editorial-corner-floral):is(.cover-floral-tl, .cover-floral-tr, .corner-tl, .corner-tr) {
+  width: clamp(190px, 50vw, 300px) !important;
+  height: auto !important;
+  max-height: clamp(190px, 50vw, 300px) !important;
+}
+:is(.cover-floral-image, .editorial-corner-floral):is(.cover-floral-bl, .cover-floral-br, .corner-bl, .corner-br) {
+  width: clamp(170px, 45vw, 270px) !important;
+  height: auto !important;
+  max-height: clamp(170px, 45vw, 270px) !important;
+}
+.cover-floral-image.cover-floral-bottom {
+  width: clamp(160px, 42vw, 220px) !important;
+  height: auto !important;
+  max-height: 170px !important;
+}
+
+/* Boho: fotos de Historia y Sesión preboda con el mismo borde en zigzag (papel rasgado) */
+.boho-rustic-theme .invitation-gallery-item {
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(0% 1.2%, 2% 0.2%, 5% 1.4%, 9% 0.1%, 13% 1.1%, 17% 0%, 22% 1.3%, 26% 0.3%, 31% 1.2%, 36% 0.1%, 41% 1.3%, 46% 0.2%, 51% 1.2%, 56% 0.1%, 61% 1.3%, 66% 0.2%, 71% 1.2%, 76% 0.1%, 81% 1.3%, 86% 0.2%, 91% 1.2%, 96% 0.1%, 100% 0.8%, 100% 98.8%, 98% 99.9%, 94% 98.6%, 90% 99.8%, 85% 98.7%, 80% 99.9%, 75% 98.8%, 70% 99.7%, 65% 98.6%, 60% 99.8%, 55% 98.7%, 50% 99.9%, 45% 98.6%, 40% 99.8%, 35% 98.7%, 30% 99.9%, 25% 98.6%, 20% 99.8%, 15% 98.7%, 10% 99.9%, 5% 98.6%, 0% 100%);
+  filter: drop-shadow(0 8px 14px rgba(43, 34, 29, 0.14));
+}
