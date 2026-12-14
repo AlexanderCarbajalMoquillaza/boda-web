@@ -604,11 +604,6 @@ export function BohoRusticTemplate({
             </div>
           )}
 
-          {/* Marco botánico Sea Glass en las esquinas inferiores para cerrar la invitación con elegancia */}
-          <div className="boho-bottom-floral-wrap" aria-hidden="true">
-            <img src={seaGlassBottomLeft} alt="" className="boho-corner-img boho-corner-bl" />
-            <img src={seaGlassBottomRight} alt="" className="boho-corner-img boho-corner-br" />
-          </div>
         </div>
       </div>
     </div>
