@@ -5243,3 +5243,44 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .email-chips-add-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .email-chips-hint { margin: 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.8rem; }
 .email-chips-hint.is-error { color: #a3362b; font-weight: 600; }
+
+/* ===== Gestión de usuarios (administrador) ===== */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.users-manager { margin-top: 40px; }
+.users-manager-head h2 { margin: 0 0 6px; }
+.users-toolbar { display: grid; gap: 12px; margin: 16px 0; }
+.users-search input { width: 100%; }
+.users-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.users-filter-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 1px solid #c9d6d2; border-radius: 999px; color: #2f3a37; background: #fff; font-family: Arial, sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
+.users-filter-chip:hover { border-color: #457368; }
+.users-filter-chip.is-active { border-color: #457368; color: #fff; background: #457368; }
+.users-filter-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); font-size: 0.75rem; text-align: center; }
+.users-filter-chip.is-active .users-filter-count { background: rgba(255, 255, 255, 0.22); }
+.users-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.user-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; padding: 16px 18px; border: 1px solid #e3e9e7; border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(38, 52, 48, 0.04); font-family: Arial, sans-serif; }
+.user-card.is-disabled { border-style: dashed; background: #faf8f6; }
+.user-card-main { display: grid; gap: 4px; min-width: 0; flex: 1 1 240px; }
+.user-card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.user-card-title strong { color: #2f3a37; font-family: Georgia, serif; font-size: 1.08rem; }
+.user-status { padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.user-status.is-active { color: #14532d; background: #dcf3e5; }
+.user-status.is-disabled { color: #7c2d12; background: #fde7d8; }
+.user-card-email { color: #2f3a37; font-size: 0.9rem; overflow-wrap: anywhere; }
+.user-card-meta { color: #5f6b67; font-size: 0.8rem; line-height: 1.45; }
+.user-card-reason { margin-top: 4px; padding: 8px 10px; border-left: 3px solid #d97706; border-radius: 8px; color: #7c2d12; background: #fff7ed; font-size: 0.82rem; }
+.user-card-actions { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; }
+.group-action-btn:disabled { opacity: 0.55; cursor: wait; }
+.group-action-btn.is-warning { border-color: #f3d3a8; color: #8a4b0b; background: #fff8ee; }
+.group-action-btn.is-warning:hover { border-color: #e6b26b; background: #fdecd3; }
+.group-action-btn.is-success { border-color: #a9d8bd; color: #14532d; background: #ecf8f1; }
+.group-action-btn.is-success:hover { border-color: #6fbf93; background: #dcf3e5; }
+.users-empty, .users-admins-note { margin: 12px 0 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.85rem; }
+.reason-options { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.reason-options legend { margin-bottom: 8px; padding: 0; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.82rem; font-weight: 600; }
+.admin-page .admin-panel .reason-chip, .reason-chip { display: inline-flex; flex-direction: row; align-items: center; margin: 0; padding: 8px 14px; border: 1px solid #c9d6d2; border-radius: 999px; color: #2f3a37; background: #fff; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 160ms ease, border-color 160ms ease; }
+.reason-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.reason-chip.is-selected { border-color: #8a4b0b; color: #8a4b0b; background: #fff3e2; }
+.reason-chip:focus-within { outline: 2px solid #457368; outline-offset: 2px; }
+.admin-page .primary-button.is-warning-btn { border-color: #9a4f0c; background: #9a4f0c; box-shadow: 0 6px 16px rgba(154, 79, 12, 0.22); }
+.admin-page .primary-button.is-warning-btn:hover:not(:disabled) { background: #803f08; }
+@media (min-width: 700px) { .users-toolbar { grid-template-columns: 1fr auto; align-items: center; } }

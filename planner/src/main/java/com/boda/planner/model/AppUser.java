@@ -26,6 +26,19 @@ public class AppUser {
     @Column(name="created_at")
     private LocalDateTime createdAt;
 
+    /** null en filas antiguas = activa. */
+    @Column(name="active", columnDefinition = "boolean default true")
+    private Boolean active = Boolean.TRUE;
+
+    @Column(name="disabled_reason", length = 255)
+    private String disabledReason;
+
+    @Column(name="disabled_at")
+    private LocalDateTime disabledAt;
+
+    @Column(name="last_login_at")
+    private LocalDateTime lastLoginAt;
+
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
@@ -83,5 +96,37 @@ public class AppUser {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public boolean isActive() {
+        return !Boolean.FALSE.equals(active);
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public String getDisabledReason() {
+        return disabledReason;
+    }
+
+    public void setDisabledReason(String disabledReason) {
+        this.disabledReason = disabledReason;
+    }
+
+    public LocalDateTime getDisabledAt() {
+        return disabledAt;
+    }
+
+    public void setDisabledAt(LocalDateTime disabledAt) {
+        this.disabledAt = disabledAt;
+    }
+
+    public LocalDateTime getLastLoginAt() {
+        return lastLoginAt;
+    }
+
+    public void setLastLoginAt(LocalDateTime lastLoginAt) {
+        this.lastLoginAt = lastLoginAt;
     }
 }

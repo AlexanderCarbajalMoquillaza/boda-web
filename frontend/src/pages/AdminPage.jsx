@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { PasswordInput } from '../components/PasswordInput'
 import { FormFeedback } from '../components/FormFeedback'
 import { EmailChipsInput } from '../components/EmailChipsInput'
+import { UsersManager } from '../components/UsersManager'
 import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
@@ -292,9 +293,14 @@ function AdminPage() {
       setRole(response.role || 'COUPLE')
       setMessage('Sesión iniciada correctamente.')
     } catch (loginError) {
-      setError(loginError.response?.status >= 500 || !loginError.response
-        ? 'No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.'
-        : 'Correo o contraseña incorrectos.')
+      const serverMessage = loginError.response?.data?.message || ''
+      if (loginError.response?.status >= 500 || !loginError.response) {
+        setError('No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.')
+      } else if (serverMessage.includes('desactivada')) {
+        setError(serverMessage)
+      } else {
+        setError('Correo o contraseña incorrectos.')
+      }
     } finally {
       setLoggingIn(false)
     }
@@ -1204,39 +1210,14 @@ function AdminPage() {
                 </form>
               </div>
 
-              <h2>Usuarios registrados ({adminOverview.users.length})</h2>
-              <div className="support-list">
-                {adminOverview.users.map((user) => (
-                  <article key={user.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                    <div>
-                      <strong style={{ fontSize: '1.05rem', display: 'block' }}>{user.fullName}</strong>
-                      <span style={{ display: 'inline-block', marginTop: '4px' }}>
-                        {user.email} ·{' '}
-                        <span style={{
-                          padding: '2px 8px',
-                          borderRadius: '4px',
-                          fontSize: '0.75rem',
-                          fontWeight: 'bold',
-                          background: user.role === 'ADMIN' ? '#d0e5e0' : '#ece4d4',
-                          color: user.role === 'ADMIN' ? '#275249' : '#695126',
-                        }}>
-                          {user.role === 'ADMIN' ? 'ADMINISTRADOR' : 'NOVIOS'}
-                        </span>
-                      </span>
-                    </div>
-                    {user.role !== 'ADMIN' && (
-                      <button
-                        className="remove-button"
-                        type="button"
-                        onClick={() => handleDeleteCouple(user.id, user.fullName)}
-                        style={{ alignSelf: 'center' }}
-                      >
-                        Eliminar cuenta
-                      </button>
-                    )}
-                  </article>
-                ))}
-              </div>
+              <UsersManager
+                users={adminOverview.users}
+                token={token}
+                onChanged={async () => setAdminOverview(await getAdminOverview(token))}
+                onError={setAdminError}
+                onSuccess={setAdminSuccess}
+                onDelete={handleDeleteCouple}
+              />
 
               <h2>Bodas registradas ({adminOverview.weddings.length})</h2>
               <div className="support-list">

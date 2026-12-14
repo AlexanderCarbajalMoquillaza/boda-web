@@ -242,3 +242,18 @@ export async function resetPassword(token, newPassword) {
   const response = await api.post('/auth/reset-password', { token, newPassword })
   return response.data
 }
+
+export async function deactivateAdminUser(userId, reason, token) {
+  const response = await api.post(`/admin/users/${userId}/deactivate`, { reason }, { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export async function reactivateAdminUser(userId, token) {
+  const response = await api.post(`/admin/users/${userId}/reactivate`, {}, { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export async function resendWelcomeEmail(userId, token) {
+  const response = await api.post(`/admin/users/${userId}/resend-welcome`, {}, { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
