@@ -1,5 +1,6 @@
 import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
 import { GiftOptionsList } from './GiftOptionsList'
@@ -18,7 +19,6 @@ const seaGlassVertical = '/illustrations/seaglass-vertical.png'
 export function BohoRusticTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -38,6 +38,7 @@ export function BohoRusticTemplate({
   heroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -85,9 +86,8 @@ export function BohoRusticTemplate({
   const initialTwo = invitation.partnerTwoName ? invitation.partnerTwoName.trim().charAt(0).toUpperCase() : 'B'
 
   // Fotos para el layout boho vertical
-  const mainPhoto = heroPhotos[heroIndex % (heroPhotos.length || 1)] || photos[0]
-  const secondPhoto = storyPhotos[0] || heroPhotos[1] || photos[1] || mainPhoto
-  const thirdPhoto = storyPhotos[1] || heroPhotos[2] || photos[2] || secondPhoto
+  // Cada foto solo aparece en la sección que eligieron los novios en el panel.
+  const mainPhoto = heroPhotos.length > 0 ? heroPhotos[heroIndex % heroPhotos.length] : null
 
   const hasFamilyBlessing = Boolean(
     invitation.brideMotherName ||
@@ -317,12 +317,28 @@ export function BohoRusticTemplate({
             <img src={seaGlassDividerCluster} alt="" />
           </div>
 
-          {secondPhoto && (
-            <div className="boho-deckle-photo-wrap">
-              <div className="boho-torn-paper-frame">
-                <img src={getImageUrl(secondPhoto.imageUrl)} alt={secondPhoto.caption || 'Momentos de amor'} className="boho-torn-img" />
-              </div>
-            </div>
+          {/* Nuestra historia: texto y fotos con ubicación "Historia" */}
+          {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
+            <section className="boho-story-section" aria-labelledby="boho-story-title">
+              <h2 id="boho-story-title" className="boho-itinerary-heading">Nuestra historia</h2>
+              {invitation.storyText && <p className="boho-story-text">{invitation.storyText}</p>}
+              {storyPhotos[0] && (
+                <div className="boho-deckle-photo-wrap">
+                  <div className="boho-torn-paper-frame">
+                    <img src={getImageUrl(storyPhotos[0].imageUrl)} alt={storyPhotos[0].caption || 'Nuestra historia'} className="boho-torn-img" />
+                  </div>
+                </div>
+              )}
+              {storyPhotos.length > 1 && (
+                <div className="invitation-gallery-grid boho-story-grid">
+                  {storyPhotos.slice(1).map((photo) => (
+                    <figure key={photo.id} className="invitation-gallery-item">
+                      <img src={getImageUrl(photo.imageUrl)} alt={photo.caption || 'Nuestra historia'} loading="lazy" />
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
           {/* Ubicación y Horario (Ceremonia y Recepción) */}
@@ -390,15 +406,6 @@ export function BohoRusticTemplate({
                 ))}
               </div>
             </section>
-          )}
-
-          {/* Tercera Foto Rasgada */}
-          {thirdPhoto && (
-            <div className="boho-deckle-photo-wrap">
-              <div className="boho-torn-paper-frame">
-                <img src={getImageUrl(thirdPhoto.imageUrl)} alt={thirdPhoto.caption || 'Nuestra historia'} className="boho-torn-img" />
-              </div>
-            </div>
           )}
 
           {/* Separador floral botánico Sea Glass */}
@@ -481,6 +488,16 @@ export function BohoRusticTemplate({
           <div className="boho-section-floral-divider" aria-hidden="true">
             <img src={seaGlassDividerCluster} alt="" />
           </div>
+
+          {/* Sesión preboda (fotos con ubicación "Sesión preboda") */}
+          {galleryPhotos.length > 0 && (
+            <>
+              <InvitationGallery photos={galleryPhotos} className="boho-gallery-section" titleClassName="boho-itinerary-heading" />
+              <div className="boho-section-floral-divider" aria-hidden="true">
+                <img src={seaGlassDividerCluster} alt="" />
+              </div>
+            </>
+          )}
 
           {/* Confirmar Asistencia (RSVP) */}
           <section className="boho-rsvp-section">

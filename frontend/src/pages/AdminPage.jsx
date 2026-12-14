@@ -33,10 +33,10 @@ import {
 } from '../components/ReportIcons'
 
 const photoSections = [
-  ['HERO', 'Portada'],
-  ['STORY', 'Historia'],
-  ['GALLERY', 'Sesión preboda'],
-  ['FOOTER', 'Cierre'],
+  ['HERO', 'Portada', 'Arriba de la invitación. Si subes varias, van rotando.'],
+  ['STORY', 'Historia', 'En la sección "Nuestra historia", junto al texto de su historia.'],
+  ['GALLERY', 'Sesión preboda', 'Galería de fotos antes de la confirmación de asistencia.'],
+  ['FOOTER', 'Cierre', 'Al final de la invitación. Se muestra solo la primera foto.'],
 ]
 
 function formatUploadDate(value) {
@@ -1391,13 +1391,14 @@ function AdminPage() {
           <label>Ubicación en la invitación<select value={section} onChange={(event) => setSection(event.target.value)}>
             <option value="HERO">Portada</option>
             <option value="STORY">Historia</option>
-            <option value="GALLERY">Galería preboda</option>
+            <option value="GALLERY">Sesión preboda</option>
             <option value="FOOTER">Cierre</option>
           </select></label>
           <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Subiendo...' : 'Subir foto'}</button>
         </form>
-        {photoSections.map(([section, label]) => <section className="photo-section" key={section}>
+        {photoSections.map(([section, label, hint]) => <section className="photo-section" key={section}>
           <div className="photo-section-heading"><h3>{label}</h3><span>{photos.filter((photo) => photo.section === section).length} fotos</span></div>
+          <p className="photo-section-hint">{hint} Igual en todas las plantillas.</p>
           <div className="admin-gallery">
             {photos.filter((photo) => photo.section === section).map((photo) => <article className="photo-management-card" key={photo.id}>
               <img src={getImageUrl(photo.imageUrl)} alt={photo.caption || 'Foto de boda'} />

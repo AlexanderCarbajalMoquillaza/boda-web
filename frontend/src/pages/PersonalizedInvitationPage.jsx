@@ -80,6 +80,7 @@ function PersonalizedInvitationPage() {
   const heroPhotos = photos.filter((photo) => photo.visible && photo.section === 'HERO')
   const storyPhotos = photos.filter((photo) => photo.visible && photo.section === 'STORY')
   const footerPhoto = photos.find((photo) => photo.visible && photo.section === 'FOOTER')
+  const galleryPhotos = photos.filter((photo) => photo.visible && photo.section === 'GALLERY')
   const schedule = parseList(invitation?.scheduleJson)
   const faqs = parseList(invitation?.faqJson)
   const tables = parseList(invitation?.tablesJson)
@@ -232,6 +233,7 @@ function PersonalizedInvitationPage() {
     setHeroIndex,
     storyPhotos,
     footerPhoto,
+    galleryPhotos,
     countdown,
     locations,
     schedule,
