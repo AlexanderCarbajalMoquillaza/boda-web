@@ -5369,3 +5369,58 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 .font-zone select:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary-color, #457368) 35%, transparent); outline-offset: 2px; }
 .font-zone-preview { margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border-radius: 10px; background: #f7f4ee; color: #2c2c2c; font-size: 1.45rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; transition: font-family .2s ease; }
 .font-zone-preview.is-default { color: #8a8f8c; font-family: Arial, sans-serif; font-size: 0.82rem; font-style: italic; }
+
+/* ==========================================================================
+   CAMBIOS SIN GUARDAR (panel → Contenido)
+   ========================================================================== */
+.content-form .is-dirty-field {
+  position: relative;
+  border-radius: 12px;
+  background: #fff7e6;
+  box-shadow: 0 0 0 2px #e0a526, 0 0 0 6px #fff7e6;
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.content-form label.is-dirty-field { padding: 8px 10px; }
+.content-form .is-dirty-field::before {
+  content: "Modificado";
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  z-index: 2;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #b7791f;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.content-form .is-dirty-input { border-color: #b7791f !important; background-color: #fffdf6; }
+.content-form .is-dirty-field .is-dirty-field::before { display: none; }
+
+.content-save-bar { align-items: center; justify-content: space-between; gap: 12px; }
+.save-bar-status { display: flex; align-items: center; gap: 8px; margin: 0; color: #3f6b4f; font-family: Arial, sans-serif; font-size: 0.85rem; font-weight: 600; }
+.content-save-bar.is-dirty { background: #fff7e6; border-color: #e0a526; }
+.content-save-bar.is-dirty .save-bar-status { color: #8a5a12; }
+.save-bar-dot { width: 10px; height: 10px; border-radius: 50%; background: #d97706; box-shadow: 0 0 0 4px rgba(217, 119, 6, .2); animation: save-dot-pulse 1.6s ease-in-out infinite; }
+@keyframes save-dot-pulse { 50% { box-shadow: 0 0 0 7px rgba(217, 119, 6, 0); } }
+@media (prefers-reduced-motion: reduce) { .save-bar-dot { animation: none; } }
+.content-save-bar.is-clean .primary-button:disabled { opacity: .6; cursor: default; }
+@media (max-width: 600px) {
+  .content-save-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+  .save-bar-status { justify-content: center; }
+}
+
+.unsaved-dialog-backdrop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(30, 35, 33, .45); }
+.unsaved-dialog { width: min(100%, 420px); padding: 24px; border-radius: 18px; background: #fffdfa; box-shadow: 0 20px 50px rgba(0, 0, 0, .2); }
+.unsaved-dialog h2 { margin: 0 0 8px; font-size: 1.25rem; color: #2c2c2c; }
+.unsaved-dialog p { margin: 0 0 20px; color: #5f6b67; font-family: Arial, sans-serif; font-size: 0.9rem; line-height: 1.5; }
+.unsaved-dialog-actions { display: grid; gap: 10px; }
+.unsaved-dialog-actions button { width: 100%; margin: 0; min-height: 44px; }
+.danger-ghost-button { border: 1px solid #e3b4ad; border-radius: 999px; background: #fff; color: #9b2c1f; font-family: Arial, sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.danger-ghost-button:hover, .danger-ghost-button:focus-visible { background: #fdf0ee; }
+.save-bar-jump { margin-left: 4px; padding: 2px 10px; border: 1px solid #d9a441; border-radius: 999px; background: #fff; color: #8a5a12; font-family: Arial, sans-serif; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.save-bar-jump:hover, .save-bar-jump:focus-visible { background: #fdebc8; }

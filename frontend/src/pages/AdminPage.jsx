@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDirtyFields } from '../hooks/useDirtyFields'
 import { Link } from 'react-router-dom'
 import { PasswordInput } from '../components/PasswordInput'
 import { FormFeedback } from '../components/FormFeedback'
@@ -81,6 +82,19 @@ function hexToRgb(hex) {
 function rgbToHex(r, g, b) {
   const clamp = (val) => Math.max(0, Math.min(255, Number(val) || 0))
   return `#${((1 << 24) + (clamp(r) << 16) + (clamp(g) << 8) + clamp(b)).toString(16).slice(1).toUpperCase()}`
+}
+
+const SNAPSHOT_IGNORED_FIELDS = new Set(['dressCodeImageUrl', 'customLogoUrl', 'id', 'invitationSlug', 'doorAccessKey', 'ownerEmail'])
+
+/** Representación comparable del contenido (null, undefined y '' cuentan igual). */
+function contentSnapshot(form, lists) {
+  const normalized = {}
+  Object.keys(form || {}).sort().forEach((key) => {
+    if (SNAPSHOT_IGNORED_FIELDS.has(key)) return
+    const value = form[key]
+    normalized[key] = value === null || value === undefined ? '' : String(value)
+  })
+  return JSON.stringify({ form: normalized, lists })
 }
 
 function ColorFieldControl({ label, badge, purpose, value, onChange }) {
@@ -232,6 +246,11 @@ function AdminPage() {
   const [savingContent, setSavingContent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('summary')
+  const contentFormRef = useRef(null)
+  const [savedContentSnapshot, setSavedContentSnapshot] = useState(null)
+  const [contentVersion, setContentVersion] = useState(0)
+  const [savedContentData, setSavedContentData] = useState(null)
+  const [pendingLeave, setPendingLeave] = useState(null)
   const [reportSubTab, setReportSubTab] = useState('doorlist')
   const [reportSearch, setReportSearch] = useState('')
   const [reportFilter, setReportFilter] = useState('ALL')
@@ -276,7 +295,7 @@ function AdminPage() {
     if (!token || !weddingId) return
     getManagedPhotos(weddingId, token).then(setPhotos).catch(() => setError('No se pudieron cargar las fotos de esta boda.'))
     getGuestGroups(weddingId, token).then(setGroups).catch(() => setError('No se pudieron cargar los grupos familiares.'))
-    getWeddingContent(weddingId, token).then((data) => { setContentForm(data); setScheduleItems(parseEditorList(data.scheduleJson)); setFaqItems(parseEditorList(data.faqJson)); setTableItems(parseEditorList(data.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] }))); const savedLocations = parseEditorList(data.locationsJson); setLocationItems(savedLocations.length > 0 ? savedLocations : (data.venueName || data.venueAddress ? [{ type: 'Celebración', name: data.venueName || '', address: data.venueAddress || '', mapUrl: data.mapUrl || '' }] : [])); setGiftItems(parseEditorList(data.giftOptionsJson)) }).catch(() => setError('No se pudo cargar el contenido de la boda.'))
+    getWeddingContent(weddingId, token).then(applySavedContent).catch(() => setError('No se pudo cargar el contenido de la boda.'))
     const selectedWedding = weddings.find((wedding) => String(wedding.id) === String(weddingId))
     if (selectedWedding?.invitationSlug) getPublicAudio(selectedWedding.invitationSlug).then(setCurrentAudio).catch(() => setCurrentAudio(null))
   }, [token, weddingId])
@@ -539,32 +558,78 @@ function AdminPage() {
     }
   }
 
+  const currentContentSnapshot = useMemo(() => contentSnapshot(contentForm, { locationItems, giftItems, scheduleItems, faqItems, tableItems }), [contentForm, locationItems, giftItems, scheduleItems, faqItems, tableItems])
+  const contentDirty = savedContentSnapshot !== null && currentContentSnapshot !== savedContentSnapshot
+  const dirtyFieldCount = useDirtyFields(contentFormRef, !contentDirty)
+
+  useEffect(() => {
+    if (contentVersion > 0) setSavedContentSnapshot(currentContentSnapshot)
+    // Solo al aplicar contenido guardado: la foto base no debe seguir cada tecla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contentVersion])
+
+  useEffect(() => {
+    if (!contentDirty) return undefined
+    const warn = (event) => { event.preventDefault(); event.returnValue = '' }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [contentDirty])
+
+  function applySavedContent(data) {
+    setContentForm(data)
+    setScheduleItems(parseEditorList(data.scheduleJson))
+    setFaqItems(parseEditorList(data.faqJson))
+    setTableItems(parseEditorList(data.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] })))
+    const savedLocations = parseEditorList(data.locationsJson)
+    setLocationItems(savedLocations.length > 0 ? savedLocations : (data.venueName || data.venueAddress ? [{ type: 'Celebración', name: data.venueName || '', address: data.venueAddress || '', mapUrl: data.mapUrl || '' }] : []))
+    setGiftItems(parseEditorList(data.giftOptionsJson))
+    setSavedContentData(data)
+    setContentVersion((version) => version + 1)
+  }
+
+  /** Antes de salir de Contenido con cambios sin guardar, pregunta qué hacer. */
+  function guardLeave(action) {
+    if (contentDirty) setPendingLeave(() => action)
+    else action()
+  }
+
+  async function resolvePendingLeave(choice) {
+    const action = pendingLeave
+    if (choice === 'stay') { setPendingLeave(null); return }
+    if (choice === 'save') {
+      const ok = await handleSaveContent()
+      if (!ok) { setPendingLeave(null); setActiveTab('content'); return }
+    }
+    if (choice === 'discard' && savedContentData) applySavedContent(savedContentData)
+    setPendingLeave(null)
+    action?.()
+  }
+
   async function handleSaveContent(event) {
     if (event) event.preventDefault()
     if (!contentForm.title?.trim()) {
       setError('Por favor ingresa un título para la boda.')
-      return
+      return false
     }
     if (!contentForm.partnerOneName?.trim() || !contentForm.partnerTwoName?.trim()) {
       setError('Por favor ingresa los nombres de ambos novios.')
-      return
+      return false
     }
     if (!contentForm.weddingDate) {
       setError('Por favor selecciona la fecha de la boda.')
-      return
+      return false
     }
     setSavingContent(true)
     setError('')
     setMessage('')
     try {
       const saved = await updateWeddingContent(weddingId, { ...contentForm, venueName: '', venueAddress: '', mapUrl: '', maxRegisteredGuests: Number(contentForm.maxRegisteredGuests || 1), locationsJson: JSON.stringify(locationItems), giftOptionsJson: JSON.stringify(giftItems), scheduleJson: JSON.stringify(scheduleItems), faqJson: JSON.stringify(faqItems), tablesJson: JSON.stringify(tableItems) }, token)
-      setContentForm(saved)
-      setScheduleItems(parseEditorList(saved.scheduleJson)); setFaqItems(parseEditorList(saved.faqJson)); setTableItems(parseEditorList(saved.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] })))
-      setLocationItems(parseEditorList(saved.locationsJson)); setGiftItems(parseEditorList(saved.giftOptionsJson))
+      applySavedContent(saved)
       setWeddings((current) => current.map((wedding) => String(wedding.id) === String(weddingId) ? { ...wedding, title: saved.title, partnerOneName: saved.partnerOneName, partnerTwoName: saved.partnerTwoName, weddingDate: saved.weddingDate, maxRegisteredGuests: saved.maxRegisteredGuests } : wedding))
       setMessage('Contenido y datos generales guardados correctamente.')
       setError('')
       setSessionExpired(false)
+      return true
     } catch (requestError) {
       console.error('Error al guardar contenido:', requestError)
       if (requestError.response?.status === 401) {
@@ -576,6 +641,7 @@ function AdminPage() {
     } finally {
       setSavingContent(false)
     }
+    return false
   }
 
   async function handleReauthAndSave(e) {
@@ -609,12 +675,7 @@ function AdminPage() {
         faqJson: JSON.stringify(faqItems),
         tablesJson: JSON.stringify(tableItems)
       }, response.token)
-      setContentForm(saved)
-      setScheduleItems(parseEditorList(saved.scheduleJson))
-      setFaqItems(parseEditorList(saved.faqJson))
-      setTableItems(parseEditorList(saved.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] })))
-      setLocationItems(parseEditorList(saved.locationsJson))
-      setGiftItems(parseEditorList(saved.giftOptionsJson))
+      applySavedContent(saved)
       setWeddings((current) => current.map((wedding) => String(wedding.id) === String(weddingId) ? { ...wedding, title: saved.title, partnerOneName: saved.partnerOneName, partnerTwoName: saved.partnerTwoName, weddingDate: saved.weddingDate, maxRegisteredGuests: saved.maxRegisteredGuests } : wedding))
       setMessage('¡Sesión renovada y contenido guardado correctamente!')
       setError('')
@@ -1243,14 +1304,27 @@ function AdminPage() {
 
   return (
     <main className="admin-page">
+      {pendingLeave && (
+        <div className="unsaved-dialog-backdrop" role="presentation" onKeyDown={(event) => { if (event.key === 'Escape') resolvePendingLeave('stay') }}>
+          <div className="unsaved-dialog" role="alertdialog" aria-modal="true" aria-labelledby="unsaved-title" aria-describedby="unsaved-desc">
+            <h2 id="unsaved-title">Tienes cambios sin guardar</h2>
+            <p id="unsaved-desc">{dirtyFieldCount > 0 ? `Modificaste ${dirtyFieldCount} ${dirtyFieldCount === 1 ? 'campo' : 'campos'} en Contenido.` : 'Hiciste cambios en Contenido.'} Si sales sin guardar, se perderán.</p>
+            <div className="unsaved-dialog-actions">
+              <button type="button" className="primary-button" autoFocus disabled={savingContent} onClick={() => resolvePendingLeave('save')}>{savingContent ? 'Guardando…' : 'Guardar y continuar'}</button>
+              <button type="button" className="danger-ghost-button" onClick={() => resolvePendingLeave('discard')}>Descartar cambios</button>
+              <button type="button" className="secondary-button" onClick={() => resolvePendingLeave('stay')}>Seguir editando</button>
+            </div>
+          </div>
+        </div>
+      )}
       <section className="admin-panel">
         <p className="eyebrow">{role === 'ADMIN' ? 'Administración · gestión de bodas' : 'Panel de los novios'}</p>
         <h1>Gestionar invitación</h1>
         <div className="admin-header-actions">
           {role === 'ADMIN' && (
-            <button className="secondary-button" type="button" onClick={() => setViewMode('admin')}>← Administración</button>
+            <button className="secondary-button" type="button" onClick={() => guardLeave(() => setViewMode('admin'))}>← Administración</button>
           )}
-          <button className="secondary-button" type="button" onClick={handleLogout}>Cerrar sesión</button>
+          <button className="secondary-button" type="button" onClick={() => guardLeave(handleLogout)}>Cerrar sesión</button>
         </div>
         {role === 'ADMIN' && selectedWeddingInfo && (
           <div className="admin-mode-banner" role="note">
@@ -1259,19 +1333,19 @@ function AdminPage() {
           </div>
         )}
         {weddings.length > 0 && (
-          <WeddingPicker weddings={weddings} value={weddingId} onChange={setWeddingId} isAdmin={role === 'ADMIN'} />
+          <WeddingPicker weddings={weddings} value={weddingId} onChange={(id) => guardLeave(() => setWeddingId(id))} isAdmin={role === 'ADMIN'} />
         )}
         {weddings.length === 0 && <p className="users-empty">{role === 'ADMIN' ? 'Aún no hay bodas en la plataforma. Crea la primera con "+ Nueva boda".' : 'No tienes bodas registradas para gestionar.'}</p>}
         <div className="weddings-toolbar">
           <span>{role === 'ADMIN' ? 'Todas las bodas' : 'Mis bodas'}</span>
-          <button className="secondary-button" type="button" onClick={() => setActiveTab('new')}>+ Nueva boda</button>
+          <button className="secondary-button" type="button" onClick={() => guardLeave(() => setActiveTab('new'))}>+ Nueva boda</button>
         </div>
         <nav className="admin-tabs" aria-label="Secciones del panel">
-          <button className={activeTab === 'summary' ? 'active' : ''} aria-current={activeTab === 'summary' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('summary'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Resumen</button>
-          <button className={activeTab === 'reports' ? 'active' : ''} aria-current={activeTab === 'reports' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('reports'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Reportes &amp; Puerta</button>
-          <button className={activeTab === 'photos' ? 'active' : ''} aria-current={activeTab === 'photos' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('photos'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Galería</button>
-          <button className={activeTab === 'music' ? 'active' : ''} aria-current={activeTab === 'music' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('music'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Música</button>
-          <button className={activeTab === 'groups' ? 'active' : ''} aria-current={activeTab === 'groups' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('groups'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Grupos familiares</button>
+          <button className={activeTab === 'summary' ? 'active' : ''} aria-current={activeTab === 'summary' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('summary'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Resumen</button>
+          <button className={activeTab === 'reports' ? 'active' : ''} aria-current={activeTab === 'reports' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('reports'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Reportes &amp; Puerta</button>
+          <button className={activeTab === 'photos' ? 'active' : ''} aria-current={activeTab === 'photos' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('photos'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Galería</button>
+          <button className={activeTab === 'music' ? 'active' : ''} aria-current={activeTab === 'music' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('music'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Música</button>
+          <button className={activeTab === 'groups' ? 'active' : ''} aria-current={activeTab === 'groups' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('groups'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Grupos familiares</button>
           <button className={activeTab === 'content' ? 'active' : ''} aria-current={activeTab === 'content' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('content'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Contenido</button>
         </nav>
 
@@ -1521,7 +1595,7 @@ function AdminPage() {
           </article>)}
         </div></section>}
 
-        {activeTab === 'content' && <form className="content-form" onSubmit={handleSaveContent} noValidate>
+        {activeTab === 'content' && <form ref={contentFormRef} className={`content-form ${contentDirty ? 'has-unsaved-changes' : ''}`} onSubmit={handleSaveContent} noValidate>
           <h2>Contenido de la invitación</h2>
           <p className="summary-section">Organiza la información de tu invitación con campos simples. Puedes ocultar cualquier sección sin perder su contenido.</p>
           <div className="wedding-form">
@@ -1878,9 +1952,14 @@ function AdminPage() {
           <div className="repeat-editor"><div className="repeat-heading"><h3>Mesas</h3><button type="button" className="secondary-button" onClick={() => setTableItems([...tableItems, { name: '', capacity: '', guestIds: [] }])}>+ Añadir mesa</button></div>{tableItems.map((item, index) => <div className="repeat-row" key={`table-${index}`}><input placeholder="Nombre de mesa" value={item.name || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, name: event.target.value } : current))} /><input type="number" min="1" placeholder="Capacidad" value={item.capacity || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, capacity: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setTableItems(tableItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <section className="seat-planner"><div className="repeat-heading"><div><h3>Asignación de invitados</h3><p className="seat-help">Arrastra a los invitados confirmados hacia una mesa o usa el selector. La distribución se guarda junto con la boda.</p></div></div><div className="seat-layout"><div className="seat-guest-list"><h4>Sin mesa</h4>{confirmedGuests.filter((guest) => !tableItems.some((table) => (table.guestIds || []).some((id) => String(id) === String(guest.id)))).map((guest) => <article className="seat-guest" draggable key={guest.id} onDragStart={(event) => event.dataTransfer.setData('guestId', String(guest.id))}><strong>{guest.fullName}</strong><small>{guest.groupName}</small><select value="" onChange={(event) => event.target.value && assignGuestToTable(guest.id, Number(event.target.value))}><option value="">Asignar mesa...</option>{tableItems.map((table, index) => <option value={index} key={index}>{table.name || `Mesa ${index + 1}`}</option>)}</select></article>)}{confirmedGuests.filter((guest) => !tableItems.some((table) => (table.guestIds || []).some((id) => String(id) === String(guest.id)))).length === 0 && <p className="seat-empty">Todos los confirmados tienen mesa.</p>}</div><div className="seat-tables">{tableItems.map((table, index) => { const seatedGuests = confirmedGuests.filter((guest) => (table.guestIds || []).some((id) => String(id) === String(guest.id))); return <article className="seat-table" key={`seat-${index}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const guestId = event.dataTransfer.getData('guestId'); if (guestId) assignGuestToTable(guestId, index) }}><div className="seat-table-heading"><strong>{table.name || `Mesa ${index + 1}`}</strong><span>{seatedGuests.length}/{table.capacity || '∞'}</span></div>{seatedGuests.map((guest) => <div className="seated-guest" key={guest.id}><span>{guest.fullName}</span><button type="button" className="remove-button" onClick={() => removeGuestFromTables(guest.id)} aria-label={`Quitar a ${guest.fullName}`}>Quitar</button></div>)}{seatedGuests.length === 0 && <p className="seat-empty">Suelta aquí un invitado</p>}</article>})}</div></div></section>
           <div className="visibility-grid"><strong>Secciones visibles</strong>{[['showWelcome', 'Bienvenida'], ['showStory', 'Historia'], ['showSchedule', 'Agenda'], ['showDressCode', 'Vestimenta'], ['showLocation', 'Ubicación'], ['showGiftRegistry', 'Regalos'], ['showFaq', 'Preguntas frecuentes'], ['showTables', 'Mesas']].map(([field, label]) => <label className="check-label" key={field}><input type="checkbox" checked={contentForm[field] !== false} onChange={(event) => setContentForm({ ...contentForm, [field]: event.target.checked })} />{label}</label>)}</div>
-          <div className="content-save-bar">
-            <button className="primary-button" id="save-content-btn" type="submit" onClick={handleSaveContent} disabled={savingContent}>
-              {savingContent ? 'Guardando contenido...' : 'Guardar contenido'}
+          <div className={`content-save-bar ${contentDirty ? 'is-dirty' : 'is-clean'}`} role="status" aria-live="polite">
+            <p className="save-bar-status">
+              {contentDirty
+                ? <><span className="save-bar-dot" aria-hidden="true" />{dirtyFieldCount > 0 ? `${dirtyFieldCount} ${dirtyFieldCount === 1 ? 'campo modificado' : 'campos modificados'} sin guardar` : 'Tienes cambios sin guardar'}{dirtyFieldCount > 0 && <button type="button" className="save-bar-jump" onClick={() => { const first = contentFormRef.current?.querySelector('.is-dirty-field'); first?.scrollIntoView({ behavior: 'smooth', block: 'center' }); first?.querySelector('input, select, textarea')?.focus({ preventScroll: true }) }}>Ver</button>}</>
+                : <>✓ Todo está guardado</>}
+            </p>
+            <button className="primary-button" id="save-content-btn" type="submit" onClick={handleSaveContent} disabled={savingContent || !contentDirty}>
+              {savingContent ? 'Guardando…' : contentDirty ? 'Guardar cambios' : 'Guardado'}
             </button>
           </div>
           {sessionExpired && (
