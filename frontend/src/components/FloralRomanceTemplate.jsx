@@ -1,5 +1,6 @@
 import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
 import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
@@ -18,7 +19,6 @@ const seaGlassVertical = '/illustrations/seaglass-vertical.png'
 export function FloralRomanceTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -39,6 +39,7 @@ export function FloralRomanceTemplate({
   setHeroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -288,11 +289,11 @@ export function FloralRomanceTemplate({
         )}
 
         {/* HISTORIA */}
-        {invitation.showStory !== false && invitation.storyText && (
+        {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
           <section className="content-section">
             <p className="eyebrow">Nuestra Historia</p>
             <h2>Un camino juntos</h2>
-            <p className="story-text">{invitation.storyText}</p>
+            {invitation.storyText && <p className="story-text">{invitation.storyText}</p>}
             {storyPhotos.length > 0 && (
               <div className="story-gallery">
                 {storyPhotos.map((photo) => (
@@ -422,20 +423,7 @@ export function FloralRomanceTemplate({
         )}
 
         {/* GALERÍA */}
-        {photos.length > 0 && (
-          <section className="gallery-section">
-            <p className="eyebrow">Nuestros recuerdos</p>
-            <h2>Sesión preboda</h2>
-            <div className="gallery-grid">
-              {photos.filter((photo) => photo.section === 'GALLERY').map((photo) => (
-                <figure key={photo.id} className="gallery-item">
-                  <img src={getImageUrl(photo.imageUrl)} alt={photo.caption || 'Foto de la sesión preboda'} />
-                  {photo.caption && <figcaption>{photo.caption}</figcaption>}
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
+        <InvitationGallery photos={galleryPhotos} className="gallery-section" />
 
         {/* CONFIRMACIÓN RSVP */}
         {rsvp && (

@@ -1,5 +1,6 @@
 import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
 import { GiftOptionsList } from './GiftOptionsList'
@@ -15,7 +16,6 @@ const seaGlassBouquet = '/illustrations/seaglass-bouquet.png'
 export function EditorialCardsTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -36,6 +36,7 @@ export function EditorialCardsTemplate({
   setHeroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -364,11 +365,11 @@ export function EditorialCardsTemplate({
         )}
 
         {/* CARD 3: HISTORIA */}
-        {invitation.showStory !== false && invitation.storyText && (
+        {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
           <section className="editorial-card story-card">
             <h2 className="editorial-section-title">NUESTRA HISTORIA</h2>
             <div className="story-editorial-body">
-              <p className="story-lead-paragraph">{invitation.storyText}</p>
+              {invitation.storyText && <p className="story-lead-paragraph">{invitation.storyText}</p>}
             </div>
             {storyPhotos.length > 0 && (
               <div className="editorial-story-gallery">
@@ -503,6 +504,9 @@ export function EditorialCardsTemplate({
             )}
           </section>
         )}
+
+        {/* CARD: SESIÓN PREBODA (fotos con ubicación "Sesión preboda") */}
+        <InvitationGallery photos={galleryPhotos} className="editorial-card gallery-card" titleClassName="editorial-section-title" title="SESIÓN PREBODA" eyebrow="" />
 
         {/* CARD: CONFIRMACIÓN RSVP */}
         <section className="editorial-card wishes-rsvp-card">
