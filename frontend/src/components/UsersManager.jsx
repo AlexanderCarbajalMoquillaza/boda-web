@@ -80,7 +80,7 @@ export function UsersManager({ users, token, onChanged, onError, onSuccess, onDe
     const reason = (reasonChoice === 'Otro' ? detail : detail ? `${reasonChoice}: ${detail}` : reasonChoice).slice(0, 255)
     const user = deactivating
     setDeactivating(null)
-    await run(user.id, () => deactivateAdminUser(user.id, reason, token), `Cuenta de ${user.fullName} desactivada.`)
+    await run(user.id, () => deactivateAdminUser(user.id, reason, token), `Cuenta de ${user.fullName} desactivada. Les avisamos por correo con el motivo.`)
   }
 
   return (
@@ -140,7 +140,7 @@ export function UsersManager({ users, token, onChanged, onError, onSuccess, onDe
                       </button>
                     </>
                   ) : (
-                    <button type="button" className="group-action-btn is-success" disabled={busy} onClick={() => run(user.id, () => reactivateAdminUser(user.id, token), `Cuenta de ${user.fullName} reactivada.`)}>
+                    <button type="button" className="group-action-btn is-success" disabled={busy} onClick={() => run(user.id, () => reactivateAdminUser(user.id, token), `Cuenta de ${user.fullName} reactivada. Les avisamos por correo.`)}>
                       ▶ Reactivar
                     </button>
                   )}
@@ -164,7 +164,7 @@ export function UsersManager({ users, token, onChanged, onError, onSuccess, onDe
         <div className="admin-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setDeactivating(null) }} onKeyDown={(event) => { if (event.key === 'Escape') setDeactivating(null) }}>
           <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="deactivate-title">
             <h3 id="deactivate-title">Desactivar la cuenta de {deactivating.fullName}</h3>
-            <p className="editor-hint">No podrán iniciar sesión hasta que la reactives. Su invitación y sus datos se conservan.</p>
+            <p className="editor-hint">No podrán iniciar sesión hasta que la reactives. Su invitación y sus datos se conservan. Les enviaremos el motivo a su correo y a los correos que agregaron.</p>
             <form onSubmit={confirmDeactivate} className="admin-modal-form">
               <fieldset className="reason-options">
                 <legend>Motivo</legend>
