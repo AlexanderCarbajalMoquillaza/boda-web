@@ -36,6 +36,7 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final AccountNotifier accountNotifier;
 
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
@@ -43,11 +44,13 @@ public class PasswordResetService {
     public PasswordResetService(AppUserRepository appUserRepository,
                                 PasswordResetTokenRepository tokenRepository,
                                 PasswordEncoder passwordEncoder,
-                                EmailService emailService) {
+                                EmailService emailService,
+                                AccountNotifier accountNotifier) {
         this.appUserRepository = appUserRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.accountNotifier = accountNotifier;
     }
 
     /**
@@ -88,7 +91,8 @@ public class PasswordResetService {
     public void sendWelcome(AppUser user) {
         String rawToken = issueToken(user, WELCOME_TOKEN_TTL, LocalDateTime.now());
         String link = baseUrl() + "/admin/restablecer?token=" + rawToken + "&bienvenida=1";
-        emailService.sendWelcomeAsync(user.getEmail(), user.getFullName(), baseUrl() + "/admin", link, WELCOME_TOKEN_TTL.toHours());
+        emailService.sendWelcomeAsync(user.getEmail(), user.getFullName(), baseUrl() + "/admin", link,
+                WELCOME_TOKEN_TTL.toHours(), accountNotifier.extraEmailsOf(user));
     }
 
     @Transactional

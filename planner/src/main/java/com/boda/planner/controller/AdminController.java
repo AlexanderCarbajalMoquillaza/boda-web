@@ -24,17 +24,20 @@ public class AdminController {
     private final WeddingRepository weddingRepository;
     private final PasswordEncoder passwordEncoder;
     private final PasswordResetService passwordResetService;
+    private final com.boda.planner.service.AccountNotifier accountNotifier;
 
     public AdminController(
             AppUserRepository userRepository,
             WeddingRepository weddingRepository,
             PasswordEncoder passwordEncoder,
-            PasswordResetService passwordResetService
+            PasswordResetService passwordResetService,
+            com.boda.planner.service.AccountNotifier accountNotifier
     ) {
         this.userRepository = userRepository;
         this.weddingRepository = weddingRepository;
         this.passwordEncoder = passwordEncoder;
         this.passwordResetService = passwordResetService;
+        this.accountNotifier = accountNotifier;
     }
 
     @GetMapping("/overview")
@@ -127,18 +130,25 @@ public class AdminController {
         user.setDisabledReason(request.getReason().trim());
         user.setDisabledAt(java.time.LocalDateTime.now());
         user.setUpdatedAt(java.time.LocalDateTime.now());
-        return toUserSummary(userRepository.save(user));
+        AppUser saved = userRepository.save(user);
+        accountNotifier.notifyDeactivated(saved);
+        return toUserSummary(saved);
     }
 
     @PostMapping("/users/{id}/reactivate")
     public Map<String, Object> reactivateUser(@PathVariable Long id, Authentication authentication) {
         requireAdmin(authentication);
         AppUser user = findManageableUser(id, authentication, "reactivar");
+        if (user.isActive()) {
+            throw new BusinessRuleException("La cuenta ya está activa");
+        }
         user.setActive(true);
         user.setDisabledReason(null);
         user.setDisabledAt(null);
         user.setUpdatedAt(java.time.LocalDateTime.now());
-        return toUserSummary(userRepository.save(user));
+        AppUser saved = userRepository.save(user);
+        accountNotifier.notifyReactivated(saved);
+        return toUserSummary(saved);
     }
 
     @PostMapping("/users/{id}/resend-welcome")
