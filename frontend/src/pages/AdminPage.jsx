@@ -5,6 +5,7 @@ import { FormFeedback } from '../components/FormFeedback'
 import { EmailChipsInput } from '../components/EmailChipsInput'
 import { UsersManager } from '../components/UsersManager'
 import { WeddingPicker, AdminWeddingsList } from '../components/WeddingPicker'
+import { FontPicker } from '../components/FontPicker'
 import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getAllWeddings, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
@@ -1302,8 +1303,8 @@ function AdminPage() {
             </label>
           )}
           <label>Título<input value={newWedding.title} onChange={(event) => setNewWedding({ ...newWedding, title: event.target.value })} required /></label>
-          <label>Nombre 1<input value={newWedding.partnerOneName} onChange={(event) => setNewWedding({ ...newWedding, partnerOneName: event.target.value })} required /></label>
-          <label>Nombre 2<input value={newWedding.partnerTwoName} onChange={(event) => setNewWedding({ ...newWedding, partnerTwoName: event.target.value })} required /></label>
+          <label>Novia/o 1<input value={newWedding.partnerOneName} onChange={(event) => setNewWedding({ ...newWedding, partnerOneName: event.target.value })} required /></label>
+          <label>Novia/o 2<input value={newWedding.partnerTwoName} onChange={(event) => setNewWedding({ ...newWedding, partnerTwoName: event.target.value })} required /></label>
           <label>Fecha<input type="date" value={newWedding.weddingDate} onChange={(event) => setNewWedding({ ...newWedding, weddingDate: event.target.value })} required /></label>
           <label>Máximo de invitados<input type="number" min="1" value={newWedding.maxRegisteredGuests} onChange={(event) => setNewWedding({ ...newWedding, maxRegisteredGuests: Number(event.target.value) })} required /></label>
           <button className="primary-button" type="submit">Crear boda</button>
@@ -1525,8 +1526,8 @@ function AdminPage() {
           <p className="summary-section">Organiza la información de tu invitación con campos simples. Puedes ocultar cualquier sección sin perder su contenido.</p>
           <div className="wedding-form">
             <label>Título<input maxLength={160} value={contentForm.title || ''} onChange={(event) => setContentForm({ ...contentForm, title: event.target.value })} required /></label>
-            <label>Nombre 1<input maxLength={100} value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
-            <label>Nombre 2<input maxLength={100} value={contentForm.partnerTwoName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerTwoName: event.target.value })} required /></label>
+            <label>Novia/o 1<input maxLength={100} value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
+            <label>Novia/o 2<input maxLength={100} value={contentForm.partnerTwoName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerTwoName: event.target.value })} required /></label>
             <label>Fecha<input type="date" value={contentForm.weddingDate || ''} onChange={(event) => setContentForm({ ...contentForm, weddingDate: event.target.value })} required /></label>
             <label>Máximo de invitados<input type="number" min="1" value={contentForm.maxRegisteredGuests || 1} onChange={(event) => setContentForm({ ...contentForm, maxRegisteredGuests: Number(event.target.value) })} /></label>
           </div>
@@ -1868,6 +1869,10 @@ function AdminPage() {
               />
             </div>
           </div>
+          <FontPicker
+            value={{ ...contentForm, fontNames: contentForm.fontNames || '', fontGuest: contentForm.fontGuest || '', fontTitles: contentForm.fontTitles || '', fontText: contentForm.fontText || '' }}
+            onChange={(changes) => setContentForm({ ...contentForm, ...changes })}
+          />
           <div className="repeat-editor"><div className="repeat-heading"><h3>Agenda de actividades</h3><button type="button" className="secondary-button" onClick={() => setScheduleItems([...scheduleItems, { time: '', title: '', notes: '' }])}>+ Añadir actividad</button></div>{scheduleItems.map((item, index) => <div className="repeat-row" key={`schedule-${index}`}><input type="time" value={item.time || ''} onChange={(event) => setScheduleItems(scheduleItems.map((current, row) => row === index ? { ...current, time: event.target.value } : current))} /><input placeholder="Actividad" value={item.title || ''} onChange={(event) => setScheduleItems(scheduleItems.map((current, row) => row === index ? { ...current, title: event.target.value } : current))} /><input placeholder="Nota o responsable" value={item.notes || ''} onChange={(event) => setScheduleItems(scheduleItems.map((current, row) => row === index ? { ...current, notes: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setScheduleItems(scheduleItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <div className="repeat-editor"><div className="repeat-heading"><h3>Preguntas frecuentes</h3><button type="button" className="secondary-button" onClick={() => setFaqItems([...faqItems, { question: '', answer: '' }])}>+ Añadir pregunta</button></div>{faqItems.map((item, index) => <div className="repeat-row repeat-row-faq" key={`faq-${index}`}><input placeholder="Pregunta" value={item.question || ''} onChange={(event) => setFaqItems(faqItems.map((current, row) => row === index ? { ...current, question: event.target.value } : current))} /><input placeholder="Respuesta" value={item.answer || ''} onChange={(event) => setFaqItems(faqItems.map((current, row) => row === index ? { ...current, answer: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setFaqItems(faqItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <div className="repeat-editor"><div className="repeat-heading"><h3>Mesas</h3><button type="button" className="secondary-button" onClick={() => setTableItems([...tableItems, { name: '', capacity: '', guestIds: [] }])}>+ Añadir mesa</button></div>{tableItems.map((item, index) => <div className="repeat-row" key={`table-${index}`}><input placeholder="Nombre de mesa" value={item.name || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, name: event.target.value } : current))} /><input type="number" min="1" placeholder="Capacidad" value={item.capacity || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, capacity: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setTableItems(tableItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>

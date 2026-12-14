@@ -5330,3 +5330,42 @@ a.group-action-btn { text-decoration: none; }
   .admin-page :is(.admin-header-actions, .reports-action-buttons, .door-share-btn-row, .admin-modal-actions) > * { padding-inline: 12px; }
   .admin-page .admin-header-actions > * { white-space: nowrap; }
 }
+
+
+/* ==========================================================================
+   FUENTES ELEGIDAS POR LOS NOVIOS (panel → Tipos de letra)
+   Solo actúan si la boda tiene una fuente elegida para esa zona; si no,
+   se mantiene la letra original de la plantilla.
+   ========================================================================== */
+main.fx-text { font-family: var(--font-text) !important; }
+main.fx-text :where(p, li, label, input, select, textarea, button, small, span, time, dd, dt, td, th, blockquote, cite, legend, a, strong, em, b):not(:where(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .envelope-flap-monogram, .wishes-couple-signature, .pass-card-couple, .cover-family, .cover-guest-title, h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title, .banking-account-number, .bank-meta-value, .bank-meta span, .floral-gift-value, .barcode-code, .audio-note-icon)):not(:where(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .envelope-flap-monogram, .wishes-couple-signature, .pass-card-couple, .cover-family, .cover-guest-title, h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title) *) {
+  font-family: var(--font-text) !important;
+}
+main.fx-titles :is(h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title):not(:is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .envelope-flap-monogram, .wishes-couple-signature, .pass-card-couple)),
+main.fx-titles :is(h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title):not(:is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .envelope-flap-monogram, .wishes-couple-signature, .pass-card-couple)) * {
+  font-family: var(--font-titles) !important;
+}
+main.fx-guest :is(.cover-family, .cover-guest-title),
+main.fx-guest :is(.cover-family, .cover-guest-title) * {
+  font-family: var(--font-guest) !important;
+}
+main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .envelope-flap-monogram, .wishes-couple-signature, .pass-card-couple),
+main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .envelope-flap-monogram, .wishes-couple-signature, .pass-card-couple) * {
+  font-family: var(--font-names) !important;
+}
+
+/* Selector de fuentes en el panel de novios */
+.font-picker { margin: 28px 0; padding: 22px; border: 1px solid #e3ddd2; border-radius: 16px; background: #fffdfa; }
+.font-picker-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.font-picker-heading h3 { margin: 0 0 6px; }
+.font-picker-heading p { margin: 0; max-width: 560px; color: #68736f; font-family: Arial, sans-serif; font-size: 0.85rem; line-height: 1.5; }
+.font-zone-list { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 720px) { .font-zone-list { grid-template-columns: 1fr 1fr; } }
+.font-zone { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid #ece6db; border-radius: 12px; background: #fff; }
+.content-form .font-zone-label { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.font-zone-label strong { color: #34403d; font-family: Arial, sans-serif; font-size: 0.92rem; }
+.font-zone-label span { color: #68736f; font-family: Arial, sans-serif; font-size: 0.78rem; line-height: 1.4; }
+.font-zone select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #c9d6d2; border-radius: 10px; background: #fff; color: #34403d; font-size: 0.9rem; }
+.font-zone select:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary-color, #457368) 35%, transparent); outline-offset: 2px; }
+.font-zone-preview { margin: 0; min-height: 56px; display: flex; align-items: center; justify-content: center; padding: 10px 12px; border-radius: 10px; background: #f7f4ee; color: #2c2c2c; font-size: 1.45rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; transition: font-family .2s ease; }
+.font-zone-preview.is-default { color: #8a8f8c; font-family: Arial, sans-serif; font-size: 0.82rem; font-style: italic; }

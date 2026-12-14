@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { invitationFontProps, useGoogleFonts } from '../utils/invitationFonts'
 import { getImageUrl, getInvitationBySlug, getPublicAudio } from '../services/api'
 
 function formatDate(date) {
@@ -44,6 +45,9 @@ function InvitationPage() {
     loadInvitation()
   }, [slug, reloadKey])
 
+  useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])
+  const fontProps = invitationFontProps(invitation)
+
   if (loading) {
     return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando invitación…</main>
   }
@@ -61,12 +65,13 @@ function InvitationPage() {
 
   return (
     <main
-      className={`invitation-page ${isEditorial ? 'theme-editorial-cards' : ''}`}
+      className={`invitation-page ${isEditorial ? 'theme-editorial-cards' : ''} ${fontProps.className}`}
       style={{
         '--primary-color': invitation.primaryColor || '#7fb3a8',
         '--accent-color': invitation.accentColor || '#b79a62',
         '--invitation-background': invitation.backgroundColor || '#f4f1ea',
         '--invitation-lateral': invitation.lateralColor || invitation.backgroundColor || '#e8efe9',
+        ...fontProps.style,
       }}
     >
       {audio && (

@@ -129,6 +129,10 @@ public class WeddingService {
         if (request.getBackgroundColor() != null && !request.getBackgroundColor().isBlank()) wedding.setBackgroundColor(request.getBackgroundColor());
         if (request.getLateralColor() != null && !request.getLateralColor().isBlank()) wedding.setLateralColor(request.getLateralColor());
         if (request.getTemplateId() != null && !request.getTemplateId().isBlank()) wedding.setTemplateId(request.getTemplateId());
+        wedding.setFontNames(blankToNull(request.getFontNames()));
+        wedding.setFontGuest(blankToNull(request.getFontGuest()));
+        wedding.setFontTitles(blankToNull(request.getFontTitles()));
+        wedding.setFontText(blankToNull(request.getFontText()));
         wedding.setBrideFatherName(request.getBrideFatherName());
         wedding.setBrideMotherName(request.getBrideMotherName());
         wedding.setGroomFatherName(request.getGroomFatherName());
@@ -248,6 +252,10 @@ public class WeddingService {
         response.setBackgroundColor(wedding.getBackgroundColor());
         response.setLateralColor(wedding.getLateralColor() != null ? wedding.getLateralColor() : "#e8efe9");
         response.setTemplateId(wedding.getTemplateId() != null ? wedding.getTemplateId() : "FLORAL_ROMANCE");
+        response.setFontNames(wedding.getFontNames());
+        response.setFontGuest(wedding.getFontGuest());
+        response.setFontTitles(wedding.getFontTitles());
+        response.setFontText(wedding.getFontText());
         response.setBrideFatherName(wedding.getBrideFatherName());
         response.setBrideMotherName(wedding.getBrideMotherName());
         response.setGroomFatherName(wedding.getGroomFatherName());
@@ -313,5 +321,9 @@ public class WeddingService {
         response.setOwnerActive(wedding.getOwnerUser().isActive());
         response.setInvitationPublic(Boolean.TRUE.equals(wedding.getInvitationPublic()));
         return response;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

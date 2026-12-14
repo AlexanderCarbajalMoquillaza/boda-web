@@ -4,6 +4,7 @@ import { getInvitationBySlug, getPublicAudio, getPublicPhotos, getRsvpByToken, s
 import { FloralRomanceTemplate } from '../components/FloralRomanceTemplate'
 import { EditorialCardsTemplate } from '../components/EditorialCardsTemplate'
 import { EditorialFloralComboTemplate } from '../components/EditorialFloralComboTemplate'
+import { invitationFontProps, useGoogleFonts } from '../utils/invitationFonts'
 import { BohoRusticTemplate } from '../components/BohoRusticTemplate'
 
 function formatDate(date) {
@@ -190,6 +191,9 @@ function PersonalizedInvitationPage() {
     window.setTimeout(() => setIsOpened(true), 2800)
   }
 
+  useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])
+  const fontProps = invitationFontProps(invitation)
+
   if (loading) return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando tu invitación…</main>
   if (error && !rsvp) {
     return (
@@ -256,12 +260,13 @@ function PersonalizedInvitationPage() {
 
   return (
     <main
-      className={`personalized-page ${themeClass}`}
+      className={`personalized-page ${themeClass} ${fontProps.className}`}
       style={{
         '--primary-color': invitation.primaryColor || '#7fb3a8',
         '--accent-color': invitation.accentColor || '#b79a62',
         '--invitation-background': invitation.backgroundColor || '#f4f1ea',
         '--invitation-lateral': invitation.lateralColor || invitation.backgroundColor || '#e8efe9',
+        ...fontProps.style,
       }}
     >
       {templateId === 'EDITORIAL_CARDS' && <EditorialCardsTemplate {...templateProps} />}
