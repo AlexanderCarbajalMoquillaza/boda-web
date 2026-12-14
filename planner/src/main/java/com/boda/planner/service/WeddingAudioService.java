@@ -59,6 +59,6 @@ public class WeddingAudioService {
         });
     }
 
-    private Wedding owned(Long id, String email) { Wedding w = weddingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Boda no encontrada")); if (!w.getOwnerUser().getEmail().equalsIgnoreCase(email)) throw new AccessDeniedException("No tienes permiso"); return w; }
+    private Wedding owned(Long id, String email) { Wedding w = weddingRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Boda no encontrada")); WeddingAccess.verifyCanManage(w, email); return w; }
     private WeddingAudioResponse toResponse(WeddingAudio a) { return new WeddingAudioResponse(a.getAudioUrl(), a.getTitle(), a.getFileName(), a.getEnabled()); }
 }

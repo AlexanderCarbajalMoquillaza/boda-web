@@ -257,3 +257,8 @@ export async function resendWelcomeEmail(userId, token) {
   const response = await api.post(`/admin/users/${userId}/resend-welcome`, {}, { headers: { Authorization: `Bearer ${token}` } })
   return response.data
 }
+
+export async function getAllWeddings(token) {
+  const response = await api.get('/weddings', { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}

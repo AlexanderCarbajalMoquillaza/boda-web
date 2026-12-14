@@ -32,22 +32,40 @@ public class WeddingService {
     }
 
     public List<WeddingResponse> findAll() {
+        if (!WeddingAccess.isCurrentUserAdmin()) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo el administrador puede ver todas las bodas");
+        }
         return weddingRepository.findAll()
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    public List<WeddingResponse> findByUser(Long userId) {
+    public List<WeddingResponse> findByUser(Long userId, String email) {
+        AppUser requester = appUserRepository.findByEmail(email)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Sesión no válida"));
+        if (!requester.getId().equals(userId) && !WeddingAccess.isCurrentUserAdmin()) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo puedes ver tus propias bodas");
+        }
         return weddingRepository.findByOwnerUserId(userId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    public WeddingResponse create(WeddingRequest request) {
-        AppUser ownerUser = appUserRepository.findById(request.getOwnerUserId())
+    public WeddingResponse create(WeddingRequest request, String email) {
+        AppUser requester = appUserRepository.findByEmail(email)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Sesión no válida"));
+        boolean admin = WeddingAccess.isCurrentUserAdmin();
+        Long ownerId = request.getOwnerUserId() != null ? request.getOwnerUserId() : requester.getId();
+        if (!admin && !ownerId.equals(requester.getId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo puedes crear bodas para tu propia cuenta");
+        }
+        AppUser ownerUser = appUserRepository.findById(ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        if (!ownerUser.isActive()) {
+            throw new com.boda.planner.exception.BusinessRuleException("La cuenta de " + ownerUser.getFullName() + " está desactivada. Reactívala antes de crearle una boda.");
+        }
 
         Wedding wedding = new Wedding();
         wedding.setOwnerUser(ownerUser);
@@ -188,9 +206,7 @@ public class WeddingService {
     private Wedding owned(Long weddingId, String email) {
         Wedding wedding = weddingRepository.findById(weddingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Boda no encontrada"));
-        if (!wedding.getOwnerUser().getEmail().equalsIgnoreCase(email)) {
-            throw new org.springframework.security.access.AccessDeniedException("No tienes permiso para gestionar esta boda");
-        }
+        WeddingAccess.verifyCanManage(wedding, email);
         return wedding;
     }
 
@@ -282,7 +298,7 @@ public class WeddingService {
     }
 
     private WeddingResponse toResponse(Wedding wedding) {
-        return new WeddingResponse(
+        WeddingResponse response = new WeddingResponse(
                 wedding.getId(),
                 wedding.getTitle(),
                 wedding.getPartnerOneName(),
@@ -292,5 +308,10 @@ public class WeddingService {
                 wedding.getMaxRegisteredGuests(),
                 wedding.getOwnerUser().getFullName()
         );
+        response.setOwnerUserId(wedding.getOwnerUser().getId());
+        response.setOwnerEmail(wedding.getOwnerUser().getEmail());
+        response.setOwnerActive(wedding.getOwnerUser().isActive());
+        response.setInvitationPublic(Boolean.TRUE.equals(wedding.getInvitationPublic()));
+        return response;
     }
 }

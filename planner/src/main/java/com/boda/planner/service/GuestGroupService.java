@@ -88,9 +88,7 @@ public class GuestGroupService {
     }
 
     private void verifyOwner(Wedding wedding, String email) {
-        if (!wedding.getOwnerUser().getEmail().equalsIgnoreCase(email)) {
-            throw new AccessDeniedException("No tienes permiso para gestionar esta boda");
-        }
+        WeddingAccess.verifyCanManage(wedding, email);
     }
 
     private GuestGroupResponse toResponse(GuestGroup guestGroup) {

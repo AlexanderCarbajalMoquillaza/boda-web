@@ -4,7 +4,8 @@ import { PasswordInput } from '../components/PasswordInput'
 import { FormFeedback } from '../components/FormFeedback'
 import { EmailChipsInput } from '../components/EmailChipsInput'
 import { UsersManager } from '../components/UsersManager'
-import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
+import { WeddingPicker, AdminWeddingsList } from '../components/WeddingPicker'
+import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getAllWeddings, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
   IconClock,
@@ -261,13 +262,14 @@ function AdminPage() {
 
   useEffect(() => {
     if (!token || !userId) return
-    getMyWeddings(userId, token)
+    const loadWeddings = role === 'ADMIN' ? getAllWeddings(token) : getMyWeddings(userId, token)
+    loadWeddings
       .then((items) => {
         setWeddings(items)
-        if (items.length > 0) setWeddingId(String(items[0].id))
+        setWeddingId((current) => (current && items.some((item) => String(item.id) === String(current)) ? current : items.length > 0 ? String(items[0].id) : ''))
       })
-      .catch(() => setError('No se pudieron cargar tus bodas.'))
-  }, [token, userId])
+      .catch(() => setError(role === 'ADMIN' ? 'No se pudieron cargar las bodas.' : 'No se pudieron cargar tus bodas.'))
+  }, [token, userId, role])
 
   useEffect(() => {
     if (!token || !weddingId) return
@@ -421,10 +423,16 @@ function AdminPage() {
   async function handleCreateWedding(event) {
     event.preventDefault()
     try {
-      const wedding = await createWedding({ ...newWedding, ownerUserId: Number(userId) }, token)
+      if (role === 'ADMIN' && !newWedding.ownerUserId) {
+        setError('Elige la pareja dueña de esta boda.')
+        return
+      }
+      const ownerUserId = role === 'ADMIN' ? Number(newWedding.ownerUserId) : Number(userId)
+      const wedding = await createWedding({ ...newWedding, ownerUserId }, token)
       setWeddings((current) => [...current, wedding])
       setWeddingId(String(wedding.id))
-      setNewWedding({ title: '', partnerOneName: '', partnerTwoName: '', weddingDate: '', venueName: '', venueAddress: '', maxRegisteredGuests: 1 })
+      setNewWedding({ title: '', partnerOneName: '', partnerTwoName: '', weddingDate: '', venueName: '', venueAddress: '', maxRegisteredGuests: 1, ownerUserId: '' })
+      if (role === 'ADMIN') getAdminOverview(token).then(setAdminOverview).catch(() => {})
       setActiveTab('summary')
       setMessage('Boda creada correctamente.')
     } catch (requestError) {
@@ -578,7 +586,7 @@ function AdminPage() {
     setReauthing(true)
     setError('')
     try {
-      const emailToUse = email || sessionStorage.getItem('adminEmail') || weddings.find((w) => String(w.id) === String(weddingId))?.ownerEmail || 'alexander@yopmail.com'
+      const emailToUse = email || sessionStorage.getItem('adminEmail') || weddings.find((w) => String(w.id) === String(weddingId))?.ownerEmail
       const response = await login({ email: emailToUse, password: reauthPassword })
       sessionStorage.setItem('adminToken', response.token)
       sessionStorage.setItem('adminUserId', response.userId)
@@ -1123,6 +1131,8 @@ function AdminPage() {
     )
   }
 
+  const selectedWeddingInfo = weddings.find((wedding) => String(wedding.id) === String(weddingId))
+
   if (role === 'ADMIN' && viewMode === 'admin') {
     return (
       <main className="admin-page">
@@ -1133,9 +1143,9 @@ function AdminPage() {
             Supervisa cuentas, registra los accesos para las parejas de novios y gestiona bodas.
           </p>
 
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', margin: '20px 0 28px' }}>
-            <button className="primary-button" type="button" onClick={() => setViewMode('couple')}>
-              Ir a Gestionar Bodas (Panel de Novios) →
+          <div className="admin-header-actions">
+            <button className="primary-button" type="button" onClick={() => { setActiveTab('summary'); setViewMode('couple') }}>
+              Gestionar bodas
             </button>
             <button className="secondary-button" type="button" onClick={handleLogout}>
               Cerrar sesión
@@ -1219,25 +1229,10 @@ function AdminPage() {
                 onDelete={handleDeleteCouple}
               />
 
-              <h2>Bodas registradas ({adminOverview.weddings.length})</h2>
-              <div className="support-list">
-                {adminOverview.weddings.length === 0 ? (
-                  <p style={{ color: '#68736f', padding: '12px' }}>Aún no hay bodas creadas en el sistema.</p>
-                ) : (
-                  adminOverview.weddings.map((wedding) => (
-                    <article key={wedding.id}>
-                      <strong>{wedding.title}</strong>
-                      <span>
-                        Dueño: {wedding.ownerEmail} ·{' '}
-                        <a href={`/invitacion/${wedding.slug}`} target="_blank" rel="noopener noreferrer" style={{ color: '#628f85', textDecoration: 'underline' }}>
-                          Ver invitación pública (/invitacion/{wedding.slug})
-                        </a>
-                        {' '}· {wedding.public ? 'Pública' : 'Oculta'}
-                      </span>
-                    </article>
-                  ))
-                )}
-              </div>
+              <AdminWeddingsList
+                weddings={weddings}
+                onManage={(wedding) => { setWeddingId(String(wedding.id)); setActiveTab('summary'); setViewMode('couple'); window.scrollTo({ top: 0 }) }}
+              />
             </>
           )}
         </section>
@@ -1248,32 +1243,26 @@ function AdminPage() {
   return (
     <main className="admin-page">
       <section className="admin-panel">
-        {role === 'ADMIN' && (
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={() => setViewMode('admin')}
-            style={{ marginBottom: '18px', display: 'inline-block' }}
-          >
-            ← Volver a Centro de Administración
-          </button>
-        )}
-        <p className="eyebrow">Panel de los novios</p>
+        <p className="eyebrow">{role === 'ADMIN' ? 'Administración · gestión de bodas' : 'Panel de los novios'}</p>
         <h1>Gestionar invitación</h1>
-        <button className="secondary-button" type="button" onClick={handleLogout}>Cerrar sesión</button>
-        <label>
-          Boda
-          <select value={weddingId} onChange={(event) => setWeddingId(event.target.value)} required>
-            {weddings.map((wedding) => (
-              <option value={wedding.id} key={wedding.id}>
-                {wedding.title} · {wedding.weddingDate}
-              </option>
-            ))}
-          </select>
-        </label>
-        {weddings.length === 0 && <p className="form-error">No tienes bodas registradas para gestionar.</p>}
+        <div className="admin-header-actions">
+          {role === 'ADMIN' && (
+            <button className="secondary-button" type="button" onClick={() => setViewMode('admin')}>← Administración</button>
+          )}
+          <button className="secondary-button" type="button" onClick={handleLogout}>Cerrar sesión</button>
+        </div>
+        {role === 'ADMIN' && selectedWeddingInfo && (
+          <div className="admin-mode-banner" role="note">
+            <span className="admin-mode-badge">Modo administrador</span>
+            <span>Estás editando la boda de <strong>{selectedWeddingInfo.ownerFullName}</strong>{selectedWeddingInfo.ownerEmail ? ` (${selectedWeddingInfo.ownerEmail})` : ''}. Los cambios se guardan como si los hicieran los novios.</span>
+          </div>
+        )}
+        {weddings.length > 0 && (
+          <WeddingPicker weddings={weddings} value={weddingId} onChange={setWeddingId} isAdmin={role === 'ADMIN'} />
+        )}
+        {weddings.length === 0 && <p className="users-empty">{role === 'ADMIN' ? 'Aún no hay bodas en la plataforma. Crea la primera con "+ Nueva boda".' : 'No tienes bodas registradas para gestionar.'}</p>}
         <div className="weddings-toolbar">
-          <span>Mis bodas</span>
+          <span>{role === 'ADMIN' ? 'Todas las bodas' : 'Mis bodas'}</span>
           <button className="secondary-button" type="button" onClick={() => setActiveTab('new')}>+ Nueva boda</button>
         </div>
         <nav className="admin-tabs" aria-label="Secciones del panel">
@@ -1302,6 +1291,16 @@ function AdminPage() {
 
         {activeTab === 'new' && <form className="wedding-form" onSubmit={handleCreateWedding}>
           <h2>Nueva boda</h2>
+          {role === 'ADMIN' && (
+            <label>Pareja dueña de la boda
+              <select value={newWedding.ownerUserId || ''} onChange={(event) => setNewWedding({ ...newWedding, ownerUserId: event.target.value })} required>
+                <option value="">Elige una cuenta de novios…</option>
+                {(adminOverview?.users || []).filter((user) => user.role !== 'ADMIN' && user.active !== false).map((user) => (
+                  <option key={user.id} value={user.id}>{user.fullName} · {user.email}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>Título<input value={newWedding.title} onChange={(event) => setNewWedding({ ...newWedding, title: event.target.value })} required /></label>
           <label>Nombre 1<input value={newWedding.partnerOneName} onChange={(event) => setNewWedding({ ...newWedding, partnerOneName: event.target.value })} required /></label>
           <label>Nombre 2<input value={newWedding.partnerTwoName} onChange={(event) => setNewWedding({ ...newWedding, partnerTwoName: event.target.value })} required /></label>
