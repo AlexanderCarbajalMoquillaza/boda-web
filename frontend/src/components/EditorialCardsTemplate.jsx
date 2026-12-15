@@ -1,9 +1,14 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
+import { GiftOptionsList } from './GiftOptionsList'
+import { FormFeedback } from './FormFeedback'
 
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
+const seaGlassTopRight = '/illustrations/seaglass-corner-top-right.png'
+const seaGlassBottomLeft = '/illustrations/seaglass-corner-bottom-left.png'
 const seaGlassBottomRight = '/illustrations/seaglass-corner-bottom-right.png'
 const seaGlassDividerCluster = '/illustrations/seaglass-divider-cluster.png'
 const seaGlassBouquet = '/illustrations/seaglass-bouquet.png'
@@ -11,7 +16,6 @@ const seaGlassBouquet = '/illustrations/seaglass-bouquet.png'
 export function EditorialCardsTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -32,6 +36,7 @@ export function EditorialCardsTemplate({
   setHeroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -47,7 +52,6 @@ export function EditorialCardsTemplate({
   handleSubmit,
   formatDate,
 }) {
-  const [copiedAccount, setCopiedAccount] = useState(false)
 
   // Separar ubicaciones para Ceremonia y Recepción si existen
   const ceremonyLocation = locations.find((loc) => /ceremonia|iglesia|templo|misa/i.test(loc.type || loc.name)) || locations[0]
@@ -56,12 +60,6 @@ export function EditorialCardsTemplate({
   const ceremonyTime = schedule.find((item) => /ceremonia|misa|iglesia/i.test(item.title))?.time || '15:00'
   const receptionTime = schedule.find((item) => /recepci|fiesta|cena|brindis/i.test(item.title))?.time || '18:00'
 
-  function copyText(text) {
-    if (!text) return
-    navigator.clipboard?.writeText(text)
-    setCopiedAccount(true)
-    setTimeout(() => setCopiedAccount(false), 2500)
-  }
 
   // Paleta de colores para dress code
   const dressCodePalette = React.useMemo(() => {
@@ -97,7 +95,7 @@ export function EditorialCardsTemplate({
       {/* 1. PANTALLA DE INICIO (Plantilla 2) */}
       {!isOpened && (
         <div className={`editorial-cover-screen ${isOpening ? 'is-opening' : ''}`}>
-          {/* Esquinas florales botánicas Sea Glass adaptables */}
+          {/* Esquinas florales botánicas Sea Glass perfectamente equilibradas en las 4 esquinas */}
           <img
             src={seaGlassTopLeft}
             alt=""
@@ -105,9 +103,27 @@ export function EditorialCardsTemplate({
             aria-hidden="true"
           />
           <img
+            src={seaGlassTopRight}
+            alt=""
+            className="editorial-corner-floral corner-tr"
+            aria-hidden="true"
+          />
+          <img
+            src={seaGlassBottomLeft}
+            alt=""
+            className="editorial-corner-floral corner-bl"
+            aria-hidden="true"
+          />
+          <img
             src={seaGlassBottomRight}
             alt=""
             className="editorial-corner-floral corner-br"
+            aria-hidden="true"
+          />
+          <img
+            src={seaGlassBouquet}
+            alt=""
+            className="cover-floral-image cover-floral-bottom"
             aria-hidden="true"
           />
 
@@ -322,7 +338,6 @@ export function EditorialCardsTemplate({
                     onClick={() => openMap(ceremonyLocation.mapUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -342,7 +357,6 @@ export function EditorialCardsTemplate({
                     onClick={() => openMap(receptionLocation?.mapUrl || mapExternalUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -351,11 +365,11 @@ export function EditorialCardsTemplate({
         )}
 
         {/* CARD 3: HISTORIA */}
-        {invitation.showStory !== false && invitation.storyText && (
+        {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
           <section className="editorial-card story-card">
             <h2 className="editorial-section-title">NUESTRA HISTORIA</h2>
             <div className="story-editorial-body">
-              <p className="story-lead-paragraph">{invitation.storyText}</p>
+              {invitation.storyText && <p className="story-lead-paragraph">{invitation.storyText}</p>}
             </div>
             {storyPhotos.length > 0 && (
               <div className="editorial-story-gallery">
@@ -423,40 +437,23 @@ export function EditorialCardsTemplate({
               {giftOptions.length > 0 && (
                 <div className="gift-box-item">
                   <div className="gift-box-header">
-                    <span className="gift-pill-tag">TRANSFERENCIA BANCARIA</span>
+                    <span className="gift-pill-tag">OPCIONES DE REGALO</span>
                   </div>
                   <div className="banking-list-cards">
-                    {giftOptions.map((opt, i) => (
-                      <div className="banking-card-row" key={i}>
-                        <div className="banking-card-info">
-                          <p className="banking-type-label">{opt.title || opt.type}</p>
-                          <p className="banking-account-number">{opt.details}</p>
-                        </div>
-                        {opt.details && (
-                          <button
-                            type="button"
-                            className="banking-copy-action-btn"
-                            onClick={() => copyText(opt.details)}
-                          >
-                            {copiedAccount ? '¡Copiado!' : 'Copiar datos'}
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                    <GiftOptionsList options={giftOptions} rowClassName="banking-card-row" infoClassName="banking-card-info" labelClassName="banking-type-label" valueClassName="banking-account-number" buttonClassName="banking-copy-action-btn" />
                   </div>
                 </div>
               )}
 
-              {(invitation.giftRegistryUrl || giftOptions.some((g) => g.url)) && (
+              {invitation.giftRegistryUrl && (
                 <div className="gift-box-item registry-external-item">
                   <a
                     className="gift-registry-action-btn"
-                    href={invitation.giftRegistryUrl || giftOptions.find((g) => g.url)?.url}
+                    href={invitation.giftRegistryUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
                     <span>VER MESA DE REGALOS</span>
-                    <span aria-hidden="true">→</span>
                   </a>
                 </div>
               )}
@@ -507,6 +504,9 @@ export function EditorialCardsTemplate({
             )}
           </section>
         )}
+
+        {/* CARD: SESIÓN PREBODA (fotos con ubicación "Sesión preboda") */}
+        <InvitationGallery photos={galleryPhotos} className="editorial-card gallery-card" titleClassName="editorial-section-title" title="SESIÓN PREBODA" eyebrow="" />
 
         {/* CARD: CONFIRMACIÓN RSVP */}
         <section className="editorial-card wishes-rsvp-card">
@@ -566,8 +566,8 @@ export function EditorialCardsTemplate({
                 />
               </label>
 
-              {error && <p className="editorial-form-error">{error}</p>}
-              {success && <p className="editorial-form-success">{success}</p>}
+              <FormFeedback type="error" message={error} />
+              <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
 
               <button
                 type="submit"

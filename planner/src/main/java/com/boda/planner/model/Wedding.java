@@ -131,6 +131,15 @@ public class Wedding {
     @Column(name = "lateral_color", length = 20)
     private String lateralColor = "#e8efe9";
 
+    @Column(name = "font_names", length = 40)
+    private String fontNames;
+    @Column(name = "font_guest", length = 40)
+    private String fontGuest;
+    @Column(name = "font_titles", length = 40)
+    private String fontTitles;
+    @Column(name = "font_text", length = 40)
+    private String fontText;
+
     @Column(name = "template_id", length = 50)
     private String templateId = "FLORAL_ROMANCE";
 
@@ -152,7 +161,7 @@ public class Wedding {
     @Column(name = "godmother_name", length = 120)
     private String godmotherName;
 
-    @Column(name = "welcome_citation", length = 120)
+    @Column(name = "welcome_citation", length = 255)
     private String welcomeCitation;
 
     @Column(name = "custom_logo_url", length = 500)
@@ -315,6 +324,14 @@ public class Wedding {
     public void setBackgroundColor(String backgroundColor) { this.backgroundColor = backgroundColor; }
     public String getLateralColor() { return lateralColor; }
     public void setLateralColor(String lateralColor) { this.lateralColor = lateralColor; }
+    public String getFontNames() { return fontNames; }
+    public void setFontNames(String value) { this.fontNames = value; }
+    public String getFontGuest() { return fontGuest; }
+    public void setFontGuest(String value) { this.fontGuest = value; }
+    public String getFontTitles() { return fontTitles; }
+    public void setFontTitles(String value) { this.fontTitles = value; }
+    public String getFontText() { return fontText; }
+    public void setFontText(String value) { this.fontText = value; }
     public String getTemplateId() { return templateId; }
     public void setTemplateId(String templateId) { this.templateId = templateId; }
 

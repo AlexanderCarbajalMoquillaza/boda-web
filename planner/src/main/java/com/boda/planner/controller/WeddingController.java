@@ -30,13 +30,13 @@ public class WeddingController {
     }
 
     @GetMapping("/user/{userId}")
-    public List<WeddingResponse> findByUser(@PathVariable Long userId) {
-        return weddingService.findByUser(userId);
+    public List<WeddingResponse> findByUser(@PathVariable Long userId, Authentication authentication) {
+        return weddingService.findByUser(userId, authentication.getName());
     }
 
     @PostMapping
-    public WeddingResponse create(@Valid @RequestBody WeddingRequest request) {
-        return weddingService.create(request);
+    public WeddingResponse create(@Valid @RequestBody WeddingRequest request, Authentication authentication) {
+        return weddingService.create(request, authentication.getName());
     }
 
     @GetMapping("/{weddingId}/content")

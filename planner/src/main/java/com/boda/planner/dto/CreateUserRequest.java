@@ -13,8 +13,8 @@ public class CreateUserRequest {
     @Email(message = "El formato de correo no es válido")
     private String email;
 
-    @NotBlank(message = "La contraseña es obligatoria")
-    @Size(min = 6, message = "La contraseña debe tener al menos 6 caracteres")
+    // Opcional: si se deja vacía, los novios crean la suya desde el correo de bienvenida.
+    @Size(max = 72, message = "La contraseña admite máximo 72 caracteres")
     private String password;
 
     private String role = "COUPLE";

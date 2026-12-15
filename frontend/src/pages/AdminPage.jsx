@@ -1,5 +1,13 @@
-import { useEffect, useState } from 'react'
-import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDirtyFields } from '../hooks/useDirtyFields'
+import { Link } from 'react-router-dom'
+import { PasswordInput } from '../components/PasswordInput'
+import { FormFeedback } from '../components/FormFeedback'
+import { EmailChipsInput } from '../components/EmailChipsInput'
+import { UsersManager } from '../components/UsersManager'
+import { WeddingPicker, AdminWeddingsList } from '../components/WeddingPicker'
+import { FontPicker } from '../components/FontPicker'
+import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getAllWeddings, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
   IconClock,
@@ -25,10 +33,10 @@ import {
 } from '../components/ReportIcons'
 
 const photoSections = [
-  ['HERO', 'Portada'],
-  ['STORY', 'Historia'],
-  ['GALLERY', 'Sesión preboda'],
-  ['FOOTER', 'Cierre'],
+  ['HERO', 'Portada', 'Arriba de la invitación. Si subes varias, van rotando.'],
+  ['STORY', 'Historia', 'En la sección "Nuestra historia", junto al texto de su historia.'],
+  ['GALLERY', 'Sesión preboda', 'Galería de fotos antes de la confirmación de asistencia.'],
+  ['FOOTER', 'Cierre', 'Al final de la invitación. Se muestra solo la primera foto.'],
 ]
 
 function formatUploadDate(value) {
@@ -74,6 +82,19 @@ function hexToRgb(hex) {
 function rgbToHex(r, g, b) {
   const clamp = (val) => Math.max(0, Math.min(255, Number(val) || 0))
   return `#${((1 << 24) + (clamp(r) << 16) + (clamp(g) << 8) + clamp(b)).toString(16).slice(1).toUpperCase()}`
+}
+
+const SNAPSHOT_IGNORED_FIELDS = new Set(['dressCodeImageUrl', 'customLogoUrl', 'id', 'invitationSlug', 'doorAccessKey', 'ownerEmail'])
+
+/** Representación comparable del contenido (null, undefined y '' cuentan igual). */
+function contentSnapshot(form, lists) {
+  const normalized = {}
+  Object.keys(form || {}).sort().forEach((key) => {
+    if (SNAPSHOT_IGNORED_FIELDS.has(key)) return
+    const value = form[key]
+    normalized[key] = value === null || value === undefined ? '' : String(value)
+  })
+  return JSON.stringify({ form: normalized, lists })
 }
 
 function ColorFieldControl({ label, badge, purpose, value, onChange }) {
@@ -193,6 +214,7 @@ function AdminPage() {
   const [role, setRole] = useState(() => sessionStorage.getItem('adminRole') || '')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loggingIn, setLoggingIn] = useState(false)
   const [weddings, setWeddings] = useState([])
   const [weddingId, setWeddingId] = useState('')
   const [file, setFile] = useState(null)
@@ -224,6 +246,11 @@ function AdminPage() {
   const [savingContent, setSavingContent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState('summary')
+  const contentFormRef = useRef(null)
+  const [savedContentSnapshot, setSavedContentSnapshot] = useState(null)
+  const [contentVersion, setContentVersion] = useState(0)
+  const [savedContentData, setSavedContentData] = useState(null)
+  const [pendingLeave, setPendingLeave] = useState(null)
   const [reportSubTab, setReportSubTab] = useState('doorlist')
   const [reportSearch, setReportSearch] = useState('')
   const [reportFilter, setReportFilter] = useState('ALL')
@@ -255,19 +282,20 @@ function AdminPage() {
 
   useEffect(() => {
     if (!token || !userId) return
-    getMyWeddings(userId, token)
+    const loadWeddings = role === 'ADMIN' ? getAllWeddings(token) : getMyWeddings(userId, token)
+    loadWeddings
       .then((items) => {
         setWeddings(items)
-        if (items.length > 0) setWeddingId(String(items[0].id))
+        setWeddingId((current) => (current && items.some((item) => String(item.id) === String(current)) ? current : items.length > 0 ? String(items[0].id) : ''))
       })
-      .catch(() => setError('No se pudieron cargar tus bodas.'))
-  }, [token, userId])
+      .catch(() => setError(role === 'ADMIN' ? 'No se pudieron cargar las bodas.' : 'No se pudieron cargar tus bodas.'))
+  }, [token, userId, role])
 
   useEffect(() => {
     if (!token || !weddingId) return
     getManagedPhotos(weddingId, token).then(setPhotos).catch(() => setError('No se pudieron cargar las fotos de esta boda.'))
     getGuestGroups(weddingId, token).then(setGroups).catch(() => setError('No se pudieron cargar los grupos familiares.'))
-    getWeddingContent(weddingId, token).then((data) => { setContentForm(data); setScheduleItems(parseEditorList(data.scheduleJson)); setFaqItems(parseEditorList(data.faqJson)); setTableItems(parseEditorList(data.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] }))); const savedLocations = parseEditorList(data.locationsJson); setLocationItems(savedLocations.length > 0 ? savedLocations : (data.venueName || data.venueAddress ? [{ type: 'Celebración', name: data.venueName || '', address: data.venueAddress || '', mapUrl: data.mapUrl || '' }] : [])); setGiftItems(parseEditorList(data.giftOptionsJson)) }).catch(() => setError('No se pudo cargar el contenido de la boda.'))
+    getWeddingContent(weddingId, token).then(applySavedContent).catch(() => setError('No se pudo cargar el contenido de la boda.'))
     const selectedWedding = weddings.find((wedding) => String(wedding.id) === String(weddingId))
     if (selectedWedding?.invitationSlug) getPublicAudio(selectedWedding.invitationSlug).then(setCurrentAudio).catch(() => setCurrentAudio(null))
   }, [token, weddingId])
@@ -275,6 +303,7 @@ function AdminPage() {
   async function handleLogin(event) {
     event.preventDefault()
     setError('')
+    setLoggingIn(true)
     try {
       const response = await login({ email, password })
       sessionStorage.setItem('adminToken', response.token)
@@ -285,8 +314,17 @@ function AdminPage() {
       setUserId(String(response.userId))
       setRole(response.role || 'COUPLE')
       setMessage('Sesión iniciada correctamente.')
-    } catch {
-      setError('Correo o contraseña incorrectos.')
+    } catch (loginError) {
+      const serverMessage = loginError.response?.data?.message || ''
+      if (loginError.response?.status >= 500 || !loginError.response) {
+        setError('No pudimos conectar con el servidor. Inténtalo de nuevo en unos segundos.')
+      } else if (serverMessage.includes('desactivada')) {
+        setError(serverMessage)
+      } else {
+        setError('Correo o contraseña incorrectos.')
+      }
+    } finally {
+      setLoggingIn(false)
     }
   }
 
@@ -387,7 +425,7 @@ function AdminPage() {
 
   useEffect(() => {
     if (!message && !error) return undefined
-    const timer = window.setTimeout(() => { setMessage(''); setError('') }, 4000)
+    const timer = window.setTimeout(() => { setMessage(''); setError('') }, error ? 8000 : 4000)
     return () => window.clearTimeout(timer)
   }, [message, error])
 
@@ -405,10 +443,16 @@ function AdminPage() {
   async function handleCreateWedding(event) {
     event.preventDefault()
     try {
-      const wedding = await createWedding({ ...newWedding, ownerUserId: Number(userId) }, token)
+      if (role === 'ADMIN' && !newWedding.ownerUserId) {
+        setError('Elige la pareja dueña de esta boda.')
+        return
+      }
+      const ownerUserId = role === 'ADMIN' ? Number(newWedding.ownerUserId) : Number(userId)
+      const wedding = await createWedding({ ...newWedding, ownerUserId }, token)
       setWeddings((current) => [...current, wedding])
       setWeddingId(String(wedding.id))
-      setNewWedding({ title: '', partnerOneName: '', partnerTwoName: '', weddingDate: '', venueName: '', venueAddress: '', maxRegisteredGuests: 1 })
+      setNewWedding({ title: '', partnerOneName: '', partnerTwoName: '', weddingDate: '', venueName: '', venueAddress: '', maxRegisteredGuests: 1, ownerUserId: '' })
+      if (role === 'ADMIN') getAdminOverview(token).then(setAdminOverview).catch(() => {})
       setActiveTab('summary')
       setMessage('Boda creada correctamente.')
     } catch (requestError) {
@@ -423,7 +467,7 @@ function AdminPage() {
     setCreatingCouple(true)
     try {
       await createAdminUser({ ...newCouple, role: 'COUPLE' }, token)
-      setAdminSuccess(`¡Cuenta creada con éxito para "${newCouple.fullName}"! Ya pueden iniciar sesión con ${newCouple.email}.`)
+      setAdminSuccess(`¡Cuenta creada para "${newCouple.fullName}"! Enviamos un correo de bienvenida a ${newCouple.email} con un enlace para crear su contraseña.`)
       setNewCouple({ fullName: '', email: '', password: '' })
       const overview = await getAdminOverview(token)
       setAdminOverview(overview)
@@ -514,32 +558,78 @@ function AdminPage() {
     }
   }
 
+  const currentContentSnapshot = useMemo(() => contentSnapshot(contentForm, { locationItems, giftItems, scheduleItems, faqItems, tableItems }), [contentForm, locationItems, giftItems, scheduleItems, faqItems, tableItems])
+  const contentDirty = savedContentSnapshot !== null && currentContentSnapshot !== savedContentSnapshot
+  const dirtyFieldCount = useDirtyFields(contentFormRef, !contentDirty)
+
+  useEffect(() => {
+    if (contentVersion > 0) setSavedContentSnapshot(currentContentSnapshot)
+    // Solo al aplicar contenido guardado: la foto base no debe seguir cada tecla.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contentVersion])
+
+  useEffect(() => {
+    if (!contentDirty) return undefined
+    const warn = (event) => { event.preventDefault(); event.returnValue = '' }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [contentDirty])
+
+  function applySavedContent(data) {
+    setContentForm(data)
+    setScheduleItems(parseEditorList(data.scheduleJson))
+    setFaqItems(parseEditorList(data.faqJson))
+    setTableItems(parseEditorList(data.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] })))
+    const savedLocations = parseEditorList(data.locationsJson)
+    setLocationItems(savedLocations.length > 0 ? savedLocations : (data.venueName || data.venueAddress ? [{ type: 'Celebración', name: data.venueName || '', address: data.venueAddress || '', mapUrl: data.mapUrl || '' }] : []))
+    setGiftItems(parseEditorList(data.giftOptionsJson))
+    setSavedContentData(data)
+    setContentVersion((version) => version + 1)
+  }
+
+  /** Antes de salir de Contenido con cambios sin guardar, pregunta qué hacer. */
+  function guardLeave(action) {
+    if (contentDirty) setPendingLeave(() => action)
+    else action()
+  }
+
+  async function resolvePendingLeave(choice) {
+    const action = pendingLeave
+    if (choice === 'stay') { setPendingLeave(null); return }
+    if (choice === 'save') {
+      const ok = await handleSaveContent()
+      if (!ok) { setPendingLeave(null); setActiveTab('content'); return }
+    }
+    if (choice === 'discard' && savedContentData) applySavedContent(savedContentData)
+    setPendingLeave(null)
+    action?.()
+  }
+
   async function handleSaveContent(event) {
     if (event) event.preventDefault()
     if (!contentForm.title?.trim()) {
       setError('Por favor ingresa un título para la boda.')
-      return
+      return false
     }
     if (!contentForm.partnerOneName?.trim() || !contentForm.partnerTwoName?.trim()) {
       setError('Por favor ingresa los nombres de ambos novios.')
-      return
+      return false
     }
     if (!contentForm.weddingDate) {
       setError('Por favor selecciona la fecha de la boda.')
-      return
+      return false
     }
     setSavingContent(true)
     setError('')
     setMessage('')
     try {
       const saved = await updateWeddingContent(weddingId, { ...contentForm, venueName: '', venueAddress: '', mapUrl: '', maxRegisteredGuests: Number(contentForm.maxRegisteredGuests || 1), locationsJson: JSON.stringify(locationItems), giftOptionsJson: JSON.stringify(giftItems), scheduleJson: JSON.stringify(scheduleItems), faqJson: JSON.stringify(faqItems), tablesJson: JSON.stringify(tableItems) }, token)
-      setContentForm(saved)
-      setScheduleItems(parseEditorList(saved.scheduleJson)); setFaqItems(parseEditorList(saved.faqJson)); setTableItems(parseEditorList(saved.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] })))
-      setLocationItems(parseEditorList(saved.locationsJson)); setGiftItems(parseEditorList(saved.giftOptionsJson))
+      applySavedContent(saved)
       setWeddings((current) => current.map((wedding) => String(wedding.id) === String(weddingId) ? { ...wedding, title: saved.title, partnerOneName: saved.partnerOneName, partnerTwoName: saved.partnerTwoName, weddingDate: saved.weddingDate, maxRegisteredGuests: saved.maxRegisteredGuests } : wedding))
       setMessage('Contenido y datos generales guardados correctamente.')
       setError('')
       setSessionExpired(false)
+      return true
     } catch (requestError) {
       console.error('Error al guardar contenido:', requestError)
       if (requestError.response?.status === 401) {
@@ -551,6 +641,7 @@ function AdminPage() {
     } finally {
       setSavingContent(false)
     }
+    return false
   }
 
   async function handleReauthAndSave(e) {
@@ -562,7 +653,7 @@ function AdminPage() {
     setReauthing(true)
     setError('')
     try {
-      const emailToUse = email || sessionStorage.getItem('adminEmail') || weddings.find((w) => String(w.id) === String(weddingId))?.ownerEmail || 'alexander@yopmail.com'
+      const emailToUse = email || sessionStorage.getItem('adminEmail') || weddings.find((w) => String(w.id) === String(weddingId))?.ownerEmail
       const response = await login({ email: emailToUse, password: reauthPassword })
       sessionStorage.setItem('adminToken', response.token)
       sessionStorage.setItem('adminUserId', response.userId)
@@ -584,12 +675,7 @@ function AdminPage() {
         faqJson: JSON.stringify(faqItems),
         tablesJson: JSON.stringify(tableItems)
       }, response.token)
-      setContentForm(saved)
-      setScheduleItems(parseEditorList(saved.scheduleJson))
-      setFaqItems(parseEditorList(saved.faqJson))
-      setTableItems(parseEditorList(saved.tablesJson).map((table) => ({ ...table, guestIds: Array.isArray(table.guestIds) ? table.guestIds : [] })))
-      setLocationItems(parseEditorList(saved.locationsJson))
-      setGiftItems(parseEditorList(saved.giftOptionsJson))
+      applySavedContent(saved)
       setWeddings((current) => current.map((wedding) => String(wedding.id) === String(weddingId) ? { ...wedding, title: saved.title, partnerOneName: saved.partnerOneName, partnerTwoName: saved.partnerTwoName, weddingDate: saved.weddingDate, maxRegisteredGuests: saved.maxRegisteredGuests } : wedding))
       setMessage('¡Sesión renovada y contenido guardado correctamente!')
       setError('')
@@ -731,7 +817,7 @@ function AdminPage() {
           return grp
         })
       )
-      alert('No se pudo actualizar el estado de ingreso. Revisa tu conexión.')
+      setError('No se pudo actualizar el estado de ingreso. Revisa tu conexión.')
     }
   }
 
@@ -1096,14 +1182,18 @@ function AdminPage() {
         <form className="admin-panel admin-login" onSubmit={handleLogin}>
           <p className="eyebrow">Panel de los novios</p>
           <h1>Iniciar sesión</h1>
-          <label>Correo<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-          <label>Contraseña<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="primary-button" type="submit">Ingresar</button>
+          <label>Correo<input type="email" inputMode="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
+          <label>Contraseña<PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} required autoComplete="current-password" /></label>
+          <p className="auth-forgot-link"><Link to="/admin/recuperar">¿Olvidaste tu contraseña?</Link></p>
+          <FormFeedback type="error" message={error} title="No pudimos iniciar sesión" />
+          <button className="primary-button" type="submit" disabled={loggingIn}>{loggingIn ? 'Ingresando…' : 'Ingresar'}</button>
+          <p className="auth-alt-link">¿Aún no tienes cuenta? El administrador de la plataforma la crea por ti.</p>
         </form>
       </main>
     )
   }
+
+  const selectedWeddingInfo = weddings.find((wedding) => String(wedding.id) === String(weddingId))
 
   if (role === 'ADMIN' && viewMode === 'admin') {
     return (
@@ -1115,21 +1205,17 @@ function AdminPage() {
             Supervisa cuentas, registra los accesos para las parejas de novios y gestiona bodas.
           </p>
 
-          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', margin: '20px 0 28px' }}>
-            <button className="primary-button" type="button" onClick={() => setViewMode('couple')}>
-              Ir a Gestionar Bodas (Panel de Novios) →
+          <div className="admin-header-actions">
+            <button className="primary-button" type="button" onClick={() => { setActiveTab('summary'); setViewMode('couple') }}>
+              Gestionar bodas
             </button>
             <button className="secondary-button" type="button" onClick={handleLogout}>
               Cerrar sesión
             </button>
           </div>
 
-          {adminSuccess && (
-            <p className="form-success" style={{ padding: '14px', background: '#eaf4ee', border: '1px solid #7fb3a8', color: '#2d6053', margin: '16px 0', borderRadius: '4px' }}>
-              {adminSuccess}
-            </p>
-          )}
-          {adminError && <p className="form-error" style={{ margin: '16px 0' }}>{adminError}</p>}
+          <FormFeedback type="success" message={adminSuccess} />
+          <FormFeedback type="error" message={adminError} title="No se pudo completar" />
 
           {adminOverview && (
             <>
@@ -1152,7 +1238,7 @@ function AdminPage() {
               <div style={{ margin: '32px 0', padding: '24px', background: '#f4f1ea', border: '1px solid #d9e2df' }}>
                 <h2 style={{ margin: '0 0 6px', fontSize: '1.4rem' }}>+ Crear cuenta para pareja de novios</h2>
                 <p style={{ margin: '0 0 16px', color: '#68736f', fontSize: '0.85rem', lineHeight: '1.4' }}>
-                  Ingresa los datos de los novios. Con este correo y contraseña ellos podrán ingresar en este mismo enlace para gestionar su boda (invitados, fotos, itinerario y mesas).
+                  Ingresa los datos de los novios. Les enviaremos un correo de bienvenida con su usuario y un enlace (válido 72 horas) para crear su propia contraseña. Así no tienes que compartirles una por WhatsApp.
                 </p>
                 <form onSubmit={handleCreateCouple} style={{ display: 'grid', gap: '12px' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
@@ -1177,14 +1263,14 @@ function AdminPage() {
                       />
                     </label>
                     <label style={{ margin: 0 }}>
-                      Contraseña inicial
-                      <input
-                        type="password"
-                        placeholder="Mínimo 6 caracteres"
+                      Contraseña inicial (opcional)
+                      <PasswordInput
+                        autoComplete="new-password"
+                        placeholder="Puedes dejarlo vacío"
                         value={newCouple.password}
                         onChange={(e) => setNewCouple({ ...newCouple, password: e.target.value })}
-                        required
-                        minLength={6}
+                        minLength={8}
+                        maxLength={72}
                       />
                     </label>
                   </div>
@@ -1196,59 +1282,19 @@ function AdminPage() {
                 </form>
               </div>
 
-              <h2>Usuarios registrados ({adminOverview.users.length})</h2>
-              <div className="support-list">
-                {adminOverview.users.map((user) => (
-                  <article key={user.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                    <div>
-                      <strong style={{ fontSize: '1.05rem', display: 'block' }}>{user.fullName}</strong>
-                      <span style={{ display: 'inline-block', marginTop: '4px' }}>
-                        {user.email} ·{' '}
-                        <span style={{
-                          padding: '2px 8px',
-                          borderRadius: '4px',
-                          fontSize: '0.75rem',
-                          fontWeight: 'bold',
-                          background: user.role === 'ADMIN' ? '#d0e5e0' : '#ece4d4',
-                          color: user.role === 'ADMIN' ? '#275249' : '#695126',
-                        }}>
-                          {user.role === 'ADMIN' ? 'ADMINISTRADOR' : 'NOVIOS'}
-                        </span>
-                      </span>
-                    </div>
-                    {user.role !== 'ADMIN' && (
-                      <button
-                        className="remove-button"
-                        type="button"
-                        onClick={() => handleDeleteCouple(user.id, user.fullName)}
-                        style={{ alignSelf: 'center' }}
-                      >
-                        Eliminar cuenta
-                      </button>
-                    )}
-                  </article>
-                ))}
-              </div>
+              <UsersManager
+                users={adminOverview.users}
+                token={token}
+                onChanged={async () => setAdminOverview(await getAdminOverview(token))}
+                onError={setAdminError}
+                onSuccess={setAdminSuccess}
+                onDelete={handleDeleteCouple}
+              />
 
-              <h2>Bodas registradas ({adminOverview.weddings.length})</h2>
-              <div className="support-list">
-                {adminOverview.weddings.length === 0 ? (
-                  <p style={{ color: '#68736f', padding: '12px' }}>Aún no hay bodas creadas en el sistema.</p>
-                ) : (
-                  adminOverview.weddings.map((wedding) => (
-                    <article key={wedding.id}>
-                      <strong>{wedding.title}</strong>
-                      <span>
-                        Dueño: {wedding.ownerEmail} ·{' '}
-                        <a href={`/invitacion/${wedding.slug}`} target="_blank" rel="noopener noreferrer" style={{ color: '#628f85', textDecoration: 'underline' }}>
-                          Ver invitación pública (/invitacion/{wedding.slug})
-                        </a>
-                        {' '}· {wedding.public ? 'Pública' : 'Oculta'}
-                      </span>
-                    </article>
-                  ))
-                )}
-              </div>
+              <AdminWeddingsList
+                weddings={weddings}
+                onManage={(wedding) => { setWeddingId(String(wedding.id)); setActiveTab('summary'); setViewMode('couple'); window.scrollTo({ top: 0 }) }}
+              />
             </>
           )}
         </section>
@@ -1258,49 +1304,81 @@ function AdminPage() {
 
   return (
     <main className="admin-page">
+      {pendingLeave && (
+        <div className="unsaved-dialog-backdrop" role="presentation" onKeyDown={(event) => { if (event.key === 'Escape') resolvePendingLeave('stay') }}>
+          <div className="unsaved-dialog" role="alertdialog" aria-modal="true" aria-labelledby="unsaved-title" aria-describedby="unsaved-desc">
+            <h2 id="unsaved-title">Tienes cambios sin guardar</h2>
+            <p id="unsaved-desc">{dirtyFieldCount > 0 ? `Modificaste ${dirtyFieldCount} ${dirtyFieldCount === 1 ? 'campo' : 'campos'} en Contenido.` : 'Hiciste cambios en Contenido.'} Si sales sin guardar, se perderán.</p>
+            <div className="unsaved-dialog-actions">
+              <button type="button" className="primary-button" autoFocus disabled={savingContent} onClick={() => resolvePendingLeave('save')}>{savingContent ? 'Guardando…' : 'Guardar y continuar'}</button>
+              <button type="button" className="danger-ghost-button" onClick={() => resolvePendingLeave('discard')}>Descartar cambios</button>
+              <button type="button" className="secondary-button" onClick={() => resolvePendingLeave('stay')}>Seguir editando</button>
+            </div>
+          </div>
+        </div>
+      )}
       <section className="admin-panel">
-        {role === 'ADMIN' && (
-          <button
-            className="secondary-button"
-            type="button"
-            onClick={() => setViewMode('admin')}
-            style={{ marginBottom: '18px', display: 'inline-block' }}
-          >
-            ← Volver a Centro de Administración
-          </button>
-        )}
-        <p className="eyebrow">Panel de los novios</p>
+        <p className="eyebrow">{role === 'ADMIN' ? 'Administración · gestión de bodas' : 'Panel de los novios'}</p>
         <h1>Gestionar invitación</h1>
-        <button className="secondary-button" type="button" onClick={handleLogout}>Cerrar sesión</button>
-        <label>
-          Boda
-          <select value={weddingId} onChange={(event) => setWeddingId(event.target.value)} required>
-            {weddings.map((wedding) => (
-              <option value={wedding.id} key={wedding.id}>
-                {wedding.title} · {wedding.weddingDate}
-              </option>
-            ))}
-          </select>
-        </label>
-        {weddings.length === 0 && <p className="form-error">No tienes bodas registradas para gestionar.</p>}
+        <div className="admin-header-actions">
+          {role === 'ADMIN' && (
+            <button className="secondary-button" type="button" onClick={() => guardLeave(() => setViewMode('admin'))}>← Administración</button>
+          )}
+          <button className="secondary-button" type="button" onClick={() => guardLeave(handleLogout)}>Cerrar sesión</button>
+        </div>
+        {role === 'ADMIN' && selectedWeddingInfo && (
+          <div className="admin-mode-banner" role="note">
+            <span className="admin-mode-badge">Modo administrador</span>
+            <span>Estás editando la boda de <strong>{selectedWeddingInfo.ownerFullName}</strong>{selectedWeddingInfo.ownerEmail ? ` (${selectedWeddingInfo.ownerEmail})` : ''}. Los cambios se guardan como si los hicieran los novios.</span>
+          </div>
+        )}
+        {weddings.length > 0 && (
+          <WeddingPicker weddings={weddings} value={weddingId} onChange={(id) => guardLeave(() => setWeddingId(id))} isAdmin={role === 'ADMIN'} />
+        )}
+        {weddings.length === 0 && <p className="users-empty">{role === 'ADMIN' ? 'Aún no hay bodas en la plataforma. Crea la primera con "+ Nueva boda".' : 'No tienes bodas registradas para gestionar.'}</p>}
         <div className="weddings-toolbar">
-          <span>Mis bodas</span>
-          <button className="secondary-button" type="button" onClick={() => setActiveTab('new')}>+ Nueva boda</button>
+          <span>{role === 'ADMIN' ? 'Todas las bodas' : 'Mis bodas'}</span>
+          <button className="secondary-button" type="button" onClick={() => guardLeave(() => setActiveTab('new'))}>+ Nueva boda</button>
         </div>
         <nav className="admin-tabs" aria-label="Secciones del panel">
-          <button className={activeTab === 'summary' ? 'active' : ''} type="button" onClick={() => setActiveTab('summary')}>Resumen</button>
-          <button className={activeTab === 'reports' ? 'active' : ''} type="button" onClick={() => setActiveTab('reports')}>Reportes &amp; Puerta</button>
-          <button className={activeTab === 'photos' ? 'active' : ''} type="button" onClick={() => setActiveTab('photos')}>Galería</button>
-          <button className={activeTab === 'music' ? 'active' : ''} type="button" onClick={() => setActiveTab('music')}>Música</button>
-          <button className={activeTab === 'groups' ? 'active' : ''} type="button" onClick={() => setActiveTab('groups')}>Grupos familiares</button>
-          <button className={activeTab === 'content' ? 'active' : ''} type="button" onClick={() => setActiveTab('content')}>Contenido</button>
+          <button className={activeTab === 'summary' ? 'active' : ''} aria-current={activeTab === 'summary' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('summary'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Resumen</button>
+          <button className={activeTab === 'reports' ? 'active' : ''} aria-current={activeTab === 'reports' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('reports'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Reportes &amp; Puerta</button>
+          <button className={activeTab === 'photos' ? 'active' : ''} aria-current={activeTab === 'photos' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('photos'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Galería</button>
+          <button className={activeTab === 'music' ? 'active' : ''} aria-current={activeTab === 'music' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('music'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Música</button>
+          <button className={activeTab === 'groups' ? 'active' : ''} aria-current={activeTab === 'groups' ? 'page' : undefined} type="button" onClick={(event) => { const tabButton = event.currentTarget; guardLeave(() => { setActiveTab('groups'); tabButton.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }) }}>Grupos familiares</button>
+          <button className={activeTab === 'content' ? 'active' : ''} aria-current={activeTab === 'content' ? 'page' : undefined} type="button" onClick={(event) => { setActiveTab('content'); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }) }}>Contenido</button>
         </nav>
+
+        <div className="admin-notice-region" aria-live="polite" role="status">
+          {message && (
+            <div className="admin-notice admin-notice-success">
+              <span>{message}</span>
+              <button type="button" onClick={() => setMessage('')} aria-label="Cerrar aviso">×</button>
+            </div>
+          )}
+          {error && (
+            <div className="admin-notice admin-notice-error" role="alert">
+              <span>{error}</span>
+              <button type="button" onClick={() => setError('')} aria-label="Cerrar aviso">×</button>
+            </div>
+          )}
+        </div>
 
         {activeTab === 'new' && <form className="wedding-form" onSubmit={handleCreateWedding}>
           <h2>Nueva boda</h2>
+          {role === 'ADMIN' && (
+            <label>Pareja dueña de la boda
+              <select value={newWedding.ownerUserId || ''} onChange={(event) => setNewWedding({ ...newWedding, ownerUserId: event.target.value })} required>
+                <option value="">Elige una cuenta de novios…</option>
+                {(adminOverview?.users || []).filter((user) => user.role !== 'ADMIN' && user.active !== false).map((user) => (
+                  <option key={user.id} value={user.id}>{user.fullName} · {user.email}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>Título<input value={newWedding.title} onChange={(event) => setNewWedding({ ...newWedding, title: event.target.value })} required /></label>
-          <label>Nombre 1<input value={newWedding.partnerOneName} onChange={(event) => setNewWedding({ ...newWedding, partnerOneName: event.target.value })} required /></label>
-          <label>Nombre 2<input value={newWedding.partnerTwoName} onChange={(event) => setNewWedding({ ...newWedding, partnerTwoName: event.target.value })} required /></label>
+          <label>Novia/o 1<input value={newWedding.partnerOneName} onChange={(event) => setNewWedding({ ...newWedding, partnerOneName: event.target.value })} required /></label>
+          <label>Novia/o 2<input value={newWedding.partnerTwoName} onChange={(event) => setNewWedding({ ...newWedding, partnerTwoName: event.target.value })} required /></label>
           <label>Fecha<input type="date" value={newWedding.weddingDate} onChange={(event) => setNewWedding({ ...newWedding, weddingDate: event.target.value })} required /></label>
           <label>Máximo de invitados<input type="number" min="1" value={newWedding.maxRegisteredGuests} onChange={(event) => setNewWedding({ ...newWedding, maxRegisteredGuests: Number(event.target.value) })} required /></label>
           <button className="primary-button" type="submit">Crear boda</button>
@@ -1313,15 +1391,14 @@ function AdminPage() {
           <label>Ubicación en la invitación<select value={section} onChange={(event) => setSection(event.target.value)}>
             <option value="HERO">Portada</option>
             <option value="STORY">Historia</option>
-            <option value="GALLERY">Galería preboda</option>
+            <option value="GALLERY">Sesión preboda</option>
             <option value="FOOTER">Cierre</option>
           </select></label>
           <button className="primary-button" type="submit" disabled={loading}>{loading ? 'Subiendo...' : 'Subir foto'}</button>
         </form>
-        {message && <p className="form-success">{message}</p>}
-        {error && <p className="form-error">{error}</p>}
-        {photoSections.map(([section, label]) => <section className="photo-section" key={section}>
+        {photoSections.map(([section, label, hint]) => <section className="photo-section" key={section}>
           <div className="photo-section-heading"><h3>{label}</h3><span>{photos.filter((photo) => photo.section === section).length} fotos</span></div>
+          <p className="photo-section-hint">{hint} Igual en todas las plantillas.</p>
           <div className="admin-gallery">
             {photos.filter((photo) => photo.section === section).map((photo) => <article className="photo-management-card" key={photo.id}>
               <img src={getImageUrl(photo.imageUrl)} alt={photo.caption || 'Foto de boda'} />
@@ -1397,64 +1474,65 @@ function AdminPage() {
                 {loading ? 'Subiendo audio...' : currentAudio ? 'Reemplazar y guardar canción' : 'Guardar y subir canción'}
               </button>
             </form>
-            {message && <p className="form-success">{message}</p>}
-            {error && <p className="form-error">{error}</p>}
           </section>
         )}
 
         {activeTab === 'groups' && <section><h2>Grupos familiares</h2>
         {editingGroup && (
-          <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-            <div style={{ background: '#ffffff', borderRadius: '12px', padding: '24px', maxWidth: '480px', width: '100%', boxShadow: '0 20px 40px rgba(0,0,0,0.2)' }}>
-              <h3 style={{ margin: '0 0 16px 0', fontSize: '1.25rem', color: '#1e293b' }}>Editar Grupo Familiar</h3>
-              <form onSubmit={handleUpdateGroup} style={{ display: 'grid', gap: '14px' }}>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
-                  Nombre del grupo / Contacto
+          <div className="admin-modal-backdrop" onClick={(event) => { if (event.target === event.currentTarget) setEditingGroup(null) }} onKeyDown={(event) => { if (event.key === 'Escape') setEditingGroup(null) }}>
+            <div className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="edit-group-title">
+              <h3 id="edit-group-title">Editar grupo familiar</h3>
+              <form onSubmit={handleUpdateGroup} className="admin-modal-form">
+                <label>
+                  Nombre del grupo / contacto
                   <input
                     type="text"
                     value={editGroupForm.contactName}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, contactName: e.target.value })}
                     required
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                    maxLength={120}
+                    autoFocus
                   />
                 </label>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
+                <label>
                   Pases disponibles
                   <input
                     type="number"
                     min="1"
+                    max="50"
+                    inputMode="numeric"
                     value={editGroupForm.maxGuestsAllowed}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, maxGuestsAllowed: Number(e.target.value) })}
                     required
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                   />
                 </label>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
+                <label>
                   Teléfono de contacto (opcional)
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="tel"
+                    maxLength={30}
                     value={editGroupForm.contactPhone || ''}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, contactPhone: e.target.value })}
                     placeholder="+51 999 999 999"
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                   />
                 </label>
-                <label style={{ display: 'grid', gap: '4px', fontSize: '0.9rem', fontWeight: 600, color: '#334155' }}>
+                <label>
                   Correo electrónico (opcional)
                   <input
                     type="email"
+                    maxLength={255}
                     value={editGroupForm.contactEmail || ''}
                     onChange={(e) => setEditGroupForm({ ...editGroupForm, contactEmail: e.target.value })}
                     placeholder="contacto@correo.com"
-                    style={{ padding: '8px 12px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
                   />
                 </label>
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', marginTop: '12px' }}>
-                  <button type="button" className="secondary-button" onClick={() => setEditingGroup(null)}>
+                <div className="admin-modal-actions">
+                  <button type="button" className="admin-ghost-btn" onClick={() => setEditingGroup(null)}>
                     Cancelar
                   </button>
                   <button type="submit" className="primary-button">
-                    Guardar Cambios
+                    Guardar cambios
                   </button>
                 </div>
               </form>
@@ -1470,13 +1548,13 @@ function AdminPage() {
         </form>
         <div className="group-list">
           {groups.map((group) => <article className="group-card" key={group.id}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px' }}>
-              <div>
-                <strong style={{ fontSize: '1.05rem', color: '#1e293b' }}>{group.contactName}</strong>
-                {group.contactPhone && <small style={{ display: 'block', color: '#64748b' }}>📱 {group.contactPhone}</small>}
-                {group.contactEmail && <small style={{ display: 'block', color: '#64748b' }}>✉️ {group.contactEmail}</small>}
+            <div className="group-card-head">
+              <div className="group-card-info">
+                <strong>{group.contactName}</strong>
+                {group.contactPhone && <small>📱 {group.contactPhone}</small>}
+                {group.contactEmail && <small>✉️ {group.contactEmail}</small>}
               </div>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <div className="group-card-actions">
                 <button
                   type="button"
                   className="link-copy-btn"
@@ -1488,7 +1566,7 @@ function AdminPage() {
                 </button>
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 10px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', color: '#334155' }}
+                  className="group-action-btn"
                   onClick={() => handleStartEditGroup(group)}
                   title="Editar este grupo"
                 >
@@ -1497,7 +1575,7 @@ function AdminPage() {
                 </button>
                 <button
                   type="button"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', padding: '6px 10px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '6px', fontSize: '0.8rem', cursor: 'pointer', color: '#b91c1c' }}
+                  className="group-action-btn is-danger"
                   onClick={() => handleDeleteGroup(group)}
                   title="Eliminar este grupo"
                 >
@@ -1506,42 +1584,37 @@ function AdminPage() {
                 </button>
               </div>
             </div>
-            <span>{group.confirmedGuests} confirmados de {group.maxGuestsAllowed} pases · {group.registeredGuests} registrados · {group.status}</span>
+            <span>{group.confirmedGuests} confirmados de {group.maxGuestsAllowed} pases · {group.registeredGuests} registrados · {({ PENDING: 'Pendiente', RESPONDED: 'Respondido', CONFIRMED: 'Confirmado', DECLINED: 'No asiste' })[group.status] || group.status}</span>
             <small>Enlace personalizado: /invitacion/{weddings.find((wedding) => String(wedding.id) === String(weddingId))?.invitationSlug}/rsvp/{group.accessToken}</small>
             {group.message && (
-              <div style={{ marginTop: '8px', padding: '10px 12px', background: '#faf6f0', borderLeft: '3px solid #b79a62', borderRadius: '6px', fontSize: '0.88rem', color: '#444' }}>
-                <span style={{ fontWeight: 600, color: '#b79a62', display: 'block', marginBottom: '2px', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>💌 Mensaje para los novios:</span>
-                <span style={{ fontStyle: 'italic' }}>&ldquo;{group.message}&rdquo;</span>
+              <div className="group-card-message">
+                <span className="group-card-message-label">💌 Mensaje para los novios</span>
+                <span className="group-card-message-text">&ldquo;{group.message}&rdquo;</span>
               </div>
             )}
             {group.guests?.length > 0 && <details><summary>Ver invitados ({group.guests.length})</summary>{group.guests.map((guest) => <div className="guest-row" key={guest.id}><span>{guest.fullName}</span><small>{guest.attendanceStatus === 'CONFIRMED' ? 'Asiste' : 'No asiste'}{guest.menuOption ? ` · Menú: ${guest.menuOption}` : ''}{guest.allergies ? ` · Alergias: ${guest.allergies}` : ''}</small></div>)}</details>}
           </article>)}
         </div></section>}
 
-        {activeTab === 'content' && <form className="content-form" onSubmit={handleSaveContent} noValidate>
+        {activeTab === 'content' && <form ref={contentFormRef} className={`content-form ${contentDirty ? 'has-unsaved-changes' : ''}`} onSubmit={handleSaveContent} noValidate>
           <h2>Contenido de la invitación</h2>
           <p className="summary-section">Organiza la información de tu invitación con campos simples. Puedes ocultar cualquier sección sin perder su contenido.</p>
-          {message && <p className="form-success" style={{ padding: '12px 16px', background: '#eaf5ea', color: '#1b6329', borderRadius: '8px', fontWeight: 600, margin: '10px 0' }}>{message}</p>}
-          {error && <p className="form-error" style={{ padding: '12px 16px', background: '#fdeeed', color: '#b91c1c', borderRadius: '8px', fontWeight: 600, margin: '10px 0' }}>{error}</p>}
           <div className="wedding-form">
-            <label>Título<input value={contentForm.title || ''} onChange={(event) => setContentForm({ ...contentForm, title: event.target.value })} required /></label>
-            <label>Nombre 1<input value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
-            <label>Nombre 2<input value={contentForm.partnerTwoName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerTwoName: event.target.value })} required /></label>
+            <label>Título<input maxLength={160} value={contentForm.title || ''} onChange={(event) => setContentForm({ ...contentForm, title: event.target.value })} required /></label>
+            <label>Novia/o 1<input maxLength={100} value={contentForm.partnerOneName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerOneName: event.target.value })} required /></label>
+            <label>Novia/o 2<input maxLength={100} value={contentForm.partnerTwoName || ''} onChange={(event) => setContentForm({ ...contentForm, partnerTwoName: event.target.value })} required /></label>
             <label>Fecha<input type="date" value={contentForm.weddingDate || ''} onChange={(event) => setContentForm({ ...contentForm, weddingDate: event.target.value })} required /></label>
             <label>Máximo de invitados<input type="number" min="1" value={contentForm.maxRegisteredGuests || 1} onChange={(event) => setContentForm({ ...contentForm, maxRegisteredGuests: Number(event.target.value) })} /></label>
           </div>
 
           <div className="content-editor-block">
-            <h3>📧 Correo para Alertas de Confirmación</h3>
-            <p className="editor-hint">Recibirás un correo instantáneo cada vez que un invitado confirme su asistencia o te dedique un mensaje. Puedes colocar un correo o varios separados por coma (ej: <code>novia@gmail.com, novio@gmail.com</code>). Si lo dejas vacío, se usará tu correo de usuario.</p>
-            <label>Correo(s) de notificación
-              <input
-                type="text"
-                value={contentForm.notificationEmail || ''}
-                onChange={(event) => setContentForm({ ...contentForm, notificationEmail: event.target.value })}
-                placeholder="ejemplo@correo.com, novio@correo.com"
-              />
-            </label>
+            <h3>📧 ¿Quién recibe las alertas de confirmación?</h3>
+            <p className="editor-hint">Cada vez que un invitado confirme su asistencia o les deje un mensaje, enviaremos un correo a estas direcciones. El correo de la cuenta siempre lo recibe; puedes sumar a tu pareja, familiares o tu wedding planner.</p>
+            <EmailChipsInput
+              ownerEmail={contentForm.ownerEmail}
+              value={contentForm.notificationEmail}
+              onChange={(nextValue) => setContentForm({ ...contentForm, notificationEmail: nextValue })}
+            />
           </div>
           <div className="content-editor-block">
             <h3>Mensaje de Bienvenida y Cita Bíblica / Frase</h3>
@@ -1556,7 +1629,7 @@ function AdminPage() {
             </label>
             <label>Cita bíblica o referencia (opcional)
               <input
-                value={contentForm.welcomeCitation || ''}
+                maxLength={255} value={contentForm.welcomeCitation || ''}
                 onChange={(event) => setContentForm({ ...contentForm, welcomeCitation: event.target.value })}
                 placeholder="Ejemplo: Colosenses 3:14"
               />
@@ -1607,14 +1680,14 @@ function AdminPage() {
                 <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--text-color)' }}>Novia</h4>
                 <label>Mamá de la novia
                   <input
-                    value={contentForm.brideMotherName || ''}
+                    maxLength={120} value={contentForm.brideMotherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, brideMotherName: e.target.value })}
                     placeholder="Nombre de la mamá"
                   />
                 </label>
                 <label>Papá de la novia
                   <input
-                    value={contentForm.brideFatherName || ''}
+                    maxLength={120} value={contentForm.brideFatherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, brideFatherName: e.target.value })}
                     placeholder="Nombre del papá"
                   />
@@ -1625,14 +1698,14 @@ function AdminPage() {
                 <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--text-color)' }}>Novio</h4>
                 <label>Mamá del novio
                   <input
-                    value={contentForm.groomMotherName || ''}
+                    maxLength={120} value={contentForm.groomMotherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, groomMotherName: e.target.value })}
                     placeholder="Nombre de la mamá"
                   />
                 </label>
                 <label>Papá del novio
                   <input
-                    value={contentForm.groomFatherName || ''}
+                    maxLength={120} value={contentForm.groomFatherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, groomFatherName: e.target.value })}
                     placeholder="Nombre del papá"
                   />
@@ -1643,14 +1716,14 @@ function AdminPage() {
                 <h4 style={{ margin: '0 0 10px', fontSize: '0.95rem', color: 'var(--text-color)' }}>Padrinos</h4>
                 <label>Madrina de boda
                   <input
-                    value={contentForm.godmotherName || ''}
+                    maxLength={120} value={contentForm.godmotherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, godmotherName: e.target.value })}
                     placeholder="Nombre de la madrina"
                   />
                 </label>
                 <label>Padrino de boda
                   <input
-                    value={contentForm.godfatherName || ''}
+                    maxLength={120} value={contentForm.godfatherName || ''}
                     onChange={(e) => setContentForm({ ...contentForm, godfatherName: e.target.value })}
                     placeholder="Nombre del padrino"
                   />
@@ -1662,7 +1735,7 @@ function AdminPage() {
           <section className="content-editor-block">
             <h3>Código de vestimenta</h3>
             <p className="editor-hint">Escribe la indicación que verán los invitados y usa una imagen propia o una URL de imagen. No se impondrá ninguna ilustración predeterminada.</p>
-            <label>Descripción para invitados<textarea value={contentForm.dressCode || ''} onChange={(event) => setContentForm({ ...contentForm, dressCode: event.target.value, dressCodePreset: '' })} placeholder="Ejemplo: Formal. Mujeres: vestido largo. Hombres: traje oscuro." rows="3" /></label>
+            <label>Descripción para invitados<textarea maxLength={255} value={contentForm.dressCode || ''} onChange={(event) => setContentForm({ ...contentForm, dressCode: event.target.value, dressCodePreset: '' })} placeholder="Ejemplo: Formal. Mujeres: vestido largo. Hombres: traje oscuro." rows="3" /></label>
             <div className="dress-code-upload">
               <label>Subir imagen desde tu equipo<input type="file" accept="image/*" onChange={(event) => setDressCodeImageFile(event.target.files?.[0] || null)} /></label>
               <button type="button" className="secondary-button upload-image-button" onClick={handleDressCodeImageUpload} disabled={uploadingDressCode}>{uploadingDressCode ? 'Cargando imagen...' : 'Cargar imagen'}</button>
@@ -1843,8 +1916,8 @@ function AdminPage() {
             <div className="palette-controls-grid">
               <ColorFieldControl
                 label="Color principal"
-                badge="Botones y Énfasis"
-                purpose="Botones principales ('Ver Invitación', 'Confirmar asistencia'), tarjeta destacada de regalos y elementos de énfasis"
+                badge="Botones"
+                purpose="Botones de la invitación en todas las plantillas: 'Ver invitación', 'Confirmar asistencia', 'Ver mapa', 'Copiar' y 'Abrir enlace'. Se oscurece un poco para que el texto se lea bien."
                 value={contentForm.primaryColor || '#7FB3A8'}
                 onChange={(val) => setContentForm({ ...contentForm, primaryColor: val })}
               />
@@ -1864,39 +1937,48 @@ function AdminPage() {
               />
               <ColorFieldControl
                 label="Color de los laterales"
-                badge="Bordes y Fondo Exterior"
-                purpose="Fondo que rodea y enmarca la invitación en computadoras y tablets (laterales izquierdo y derecho)"
+                badge="Fondo detrás de las tarjetas"
+                purpose="Fondo que rodea las tarjetas de la invitación (en celular y computadora) y los bordes laterales en pantallas grandes. Usa un tono suave para que el texto se lea bien."
                 value={contentForm.lateralColor || '#E8EFE9'}
                 onChange={(val) => setContentForm({ ...contentForm, lateralColor: val })}
               />
             </div>
           </div>
+          <FontPicker
+            value={{ ...contentForm, fontNames: contentForm.fontNames || '', fontGuest: contentForm.fontGuest || '', fontTitles: contentForm.fontTitles || '', fontText: contentForm.fontText || '' }}
+            onChange={(changes) => setContentForm({ ...contentForm, ...changes })}
+          />
           <div className="repeat-editor"><div className="repeat-heading"><h3>Agenda de actividades</h3><button type="button" className="secondary-button" onClick={() => setScheduleItems([...scheduleItems, { time: '', title: '', notes: '' }])}>+ Añadir actividad</button></div>{scheduleItems.map((item, index) => <div className="repeat-row" key={`schedule-${index}`}><input type="time" value={item.time || ''} onChange={(event) => setScheduleItems(scheduleItems.map((current, row) => row === index ? { ...current, time: event.target.value } : current))} /><input placeholder="Actividad" value={item.title || ''} onChange={(event) => setScheduleItems(scheduleItems.map((current, row) => row === index ? { ...current, title: event.target.value } : current))} /><input placeholder="Nota o responsable" value={item.notes || ''} onChange={(event) => setScheduleItems(scheduleItems.map((current, row) => row === index ? { ...current, notes: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setScheduleItems(scheduleItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <div className="repeat-editor"><div className="repeat-heading"><h3>Preguntas frecuentes</h3><button type="button" className="secondary-button" onClick={() => setFaqItems([...faqItems, { question: '', answer: '' }])}>+ Añadir pregunta</button></div>{faqItems.map((item, index) => <div className="repeat-row repeat-row-faq" key={`faq-${index}`}><input placeholder="Pregunta" value={item.question || ''} onChange={(event) => setFaqItems(faqItems.map((current, row) => row === index ? { ...current, question: event.target.value } : current))} /><input placeholder="Respuesta" value={item.answer || ''} onChange={(event) => setFaqItems(faqItems.map((current, row) => row === index ? { ...current, answer: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setFaqItems(faqItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <div className="repeat-editor"><div className="repeat-heading"><h3>Mesas</h3><button type="button" className="secondary-button" onClick={() => setTableItems([...tableItems, { name: '', capacity: '', guestIds: [] }])}>+ Añadir mesa</button></div>{tableItems.map((item, index) => <div className="repeat-row" key={`table-${index}`}><input placeholder="Nombre de mesa" value={item.name || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, name: event.target.value } : current))} /><input type="number" min="1" placeholder="Capacidad" value={item.capacity || ''} onChange={(event) => setTableItems(tableItems.map((current, row) => row === index ? { ...current, capacity: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setTableItems(tableItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</div>
           <section className="seat-planner"><div className="repeat-heading"><div><h3>Asignación de invitados</h3><p className="seat-help">Arrastra a los invitados confirmados hacia una mesa o usa el selector. La distribución se guarda junto con la boda.</p></div></div><div className="seat-layout"><div className="seat-guest-list"><h4>Sin mesa</h4>{confirmedGuests.filter((guest) => !tableItems.some((table) => (table.guestIds || []).some((id) => String(id) === String(guest.id)))).map((guest) => <article className="seat-guest" draggable key={guest.id} onDragStart={(event) => event.dataTransfer.setData('guestId', String(guest.id))}><strong>{guest.fullName}</strong><small>{guest.groupName}</small><select value="" onChange={(event) => event.target.value && assignGuestToTable(guest.id, Number(event.target.value))}><option value="">Asignar mesa...</option>{tableItems.map((table, index) => <option value={index} key={index}>{table.name || `Mesa ${index + 1}`}</option>)}</select></article>)}{confirmedGuests.filter((guest) => !tableItems.some((table) => (table.guestIds || []).some((id) => String(id) === String(guest.id)))).length === 0 && <p className="seat-empty">Todos los confirmados tienen mesa.</p>}</div><div className="seat-tables">{tableItems.map((table, index) => { const seatedGuests = confirmedGuests.filter((guest) => (table.guestIds || []).some((id) => String(id) === String(guest.id))); return <article className="seat-table" key={`seat-${index}`} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { const guestId = event.dataTransfer.getData('guestId'); if (guestId) assignGuestToTable(guestId, index) }}><div className="seat-table-heading"><strong>{table.name || `Mesa ${index + 1}`}</strong><span>{seatedGuests.length}/{table.capacity || '∞'}</span></div>{seatedGuests.map((guest) => <div className="seated-guest" key={guest.id}><span>{guest.fullName}</span><button type="button" className="remove-button" onClick={() => removeGuestFromTables(guest.id)} aria-label={`Quitar a ${guest.fullName}`}>Quitar</button></div>)}{seatedGuests.length === 0 && <p className="seat-empty">Suelta aquí un invitado</p>}</article>})}</div></div></section>
           <div className="visibility-grid"><strong>Secciones visibles</strong>{[['showWelcome', 'Bienvenida'], ['showStory', 'Historia'], ['showSchedule', 'Agenda'], ['showDressCode', 'Vestimenta'], ['showLocation', 'Ubicación'], ['showGiftRegistry', 'Regalos'], ['showFaq', 'Preguntas frecuentes'], ['showTables', 'Mesas']].map(([field, label]) => <label className="check-label" key={field}><input type="checkbox" checked={contentForm[field] !== false} onChange={(event) => setContentForm({ ...contentForm, [field]: event.target.checked })} />{label}</label>)}</div>
-          <button className="primary-button" id="save-content-btn" type="submit" onClick={handleSaveContent} disabled={savingContent}>
-            {savingContent ? 'Guardando contenido...' : 'Guardar contenido'}
-          </button>
-          {message && <p className="form-success">{message}</p>}
-          {error && (
+          <div className={`content-save-bar ${contentDirty ? 'is-dirty' : 'is-clean'}`} role="status" aria-live="polite">
+            <p className="save-bar-status">
+              {contentDirty
+                ? <><span className="save-bar-dot" aria-hidden="true" />{dirtyFieldCount > 0 ? `${dirtyFieldCount} ${dirtyFieldCount === 1 ? 'campo modificado' : 'campos modificados'} sin guardar` : 'Tienes cambios sin guardar'}{dirtyFieldCount > 0 && <button type="button" className="save-bar-jump" onClick={() => { const first = contentFormRef.current?.querySelector('.is-dirty-field'); first?.scrollIntoView({ behavior: 'smooth', block: 'center' }); first?.querySelector('input, select, textarea')?.focus({ preventScroll: true }) }}>Ver</button>}</>
+                : <>✓ Todo está guardado</>}
+            </p>
+            <button className="primary-button" id="save-content-btn" type="submit" onClick={handleSaveContent} disabled={savingContent || !contentDirty}>
+              {savingContent ? 'Guardando…' : contentDirty ? 'Guardar cambios' : 'Guardado'}
+            </button>
+          </div>
+          {sessionExpired && (
             <div className="form-error-block" style={{ marginTop: '12px' }}>
-              <p className="form-error">{error}</p>
-              {sessionExpired && (
+              {(
                 <div className="reauth-modal-inline" style={{ marginTop: '12px', padding: '16px 20px', background: '#faf6f0', border: '1.5px solid var(--accent-color, #c17a56)', borderRadius: '12px', boxShadow: '0 4px 14px rgba(0,0,0,0.08)' }}>
                   <h4 style={{ margin: '0 0 6px', color: '#2c2523', fontSize: '1rem', fontWeight: 600 }}>Renovar sesión para guardar</h4>
                   <p style={{ margin: '0 0 12px', fontSize: '0.88rem', color: '#6d6159' }}>
                     Tu sesión expiró. Ingresa tu contraseña para continuar sin perder ningún cambio que hayas realizado:
                   </p>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    <input
-                      type="password"
+                    <PasswordInput
+                      wrapperClassName="reauth-password"
+                      autoComplete="current-password"
                       placeholder="Ingresa tu contraseña"
                       value={reauthPassword}
                       onChange={(e) => setReauthPassword(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleReauthAndSave(e) } }}
-                      style={{ flex: 1, minWidth: '200px', padding: '10px 14px', borderRadius: '8px', border: '1px solid #ccc' }}
                     />
                     <button
                       type="button"

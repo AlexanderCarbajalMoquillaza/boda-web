@@ -2,6 +2,7 @@ package com.boda.planner.dto;
 
 public class WeddingContentResponse extends WeddingContentRequest {
     private Long id;
+    private String ownerEmail;
     private String invitationSlug;
     private String doorAccessKey;
 
@@ -11,4 +12,6 @@ public class WeddingContentResponse extends WeddingContentRequest {
     public void setInvitationSlug(String invitationSlug) { this.invitationSlug = invitationSlug; }
     public String getDoorAccessKey() { return doorAccessKey; }
     public void setDoorAccessKey(String doorAccessKey) { this.doorAccessKey = doorAccessKey; }
+    public String getOwnerEmail() { return ownerEmail; }
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
 }

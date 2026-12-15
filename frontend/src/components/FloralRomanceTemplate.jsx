@@ -1,10 +1,16 @@
 import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
+import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
+import { GiftOptionsList } from './GiftOptionsList'
+import { FormFeedback } from './FormFeedback'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
+const seaGlassTopRight = '/illustrations/seaglass-corner-top-right.png'
+const seaGlassBottomLeft = '/illustrations/seaglass-corner-bottom-left.png'
 const seaGlassBottomRight = '/illustrations/seaglass-corner-bottom-right.png'
 const seaGlassDividerCluster = '/illustrations/seaglass-divider-cluster.png'
 const seaGlassBouquet = '/illustrations/seaglass-bouquet.png'
@@ -13,7 +19,6 @@ const seaGlassVertical = '/illustrations/seaglass-vertical.png'
 export function FloralRomanceTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -34,6 +39,7 @@ export function FloralRomanceTemplate({
   setHeroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -84,8 +90,9 @@ export function FloralRomanceTemplate({
       {!isOpened && (
         <div className={`invitation-cover ${isOpening ? 'is-opening' : ''}`}>
           <img className="cover-floral-image cover-floral-tl" src={seaGlassTopLeft} alt="" aria-hidden="true" />
+          <img className="cover-floral-image cover-floral-tr" src={seaGlassTopRight} alt="" aria-hidden="true" />
+          <img className="cover-floral-image cover-floral-bl" src={seaGlassBottomLeft} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-br" src={seaGlassBottomRight} alt="" aria-hidden="true" />
-          <img className="cover-floral-image cover-floral-vertical" src={seaGlassVertical} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-bottom" src={seaGlassBouquet} alt="" aria-hidden="true" />
 
           <div className="invitation-cover-content">
@@ -97,13 +104,15 @@ export function FloralRomanceTemplate({
             </h1>
             <p className="cover-date">{formatDate(invitation.weddingDate)}</p>
 
-            <button className="envelope-visual" type="button" onClick={openInvitation} disabled={isOpening} aria-label="Abrir invitación">
-              <span className="envelope-image-wrap">
-                <img className="envelope-reference-image" src={coverReferenceImage} alt="Sobre de la invitación" />
-                <span className="envelope-initials" aria-hidden="true">{envelopeMonogram}</span>
-              </span>
-              <span className="envelope-open-label">{isOpening ? 'Abriendo...' : 'Dar click para abrir'}</span>
-            </button>
+            <AnimatedWeddingEnvelope
+              isOpening={isOpening}
+              onOpen={openInvitation}
+              partnerOneName={invitation.partnerOneName}
+              partnerTwoName={invitation.partnerTwoName}
+              weddingDate={invitation.weddingDate}
+              envelopeMonogram={envelopeMonogram}
+              formatDate={formatDate}
+            />
 
             {rsvp && (
               <div className="cover-guest-family-lower">
@@ -258,7 +267,7 @@ export function FloralRomanceTemplate({
                     <h3>{location.name || 'Lugar por confirmar'}</h3>
                     <p className="muted-text">{location.address || visibleAddress}</p>
                     {location.mapUrl && (
-                      <button type="button" className="secondary-button" onClick={() => openMap(location.mapUrl)}>
+                      <button type="button" className="moment-map-action-btn" onClick={() => openMap(location.mapUrl)}>
                         Ver mapa
                       </button>
                     )}
@@ -270,7 +279,7 @@ export function FloralRomanceTemplate({
                 <h2>{invitation.venueName || 'Lugar por confirmar'}</h2>
                 <p className="muted-text">{invitation.venueAddress || visibleAddress || 'Dirección por confirmar'}</p>
                 {mapExternalUrl && (
-                  <button type="button" className="secondary-button" onClick={() => openMap(mapExternalUrl)}>
+                  <button type="button" className="moment-map-action-btn" onClick={() => openMap(mapExternalUrl)}>
                     Abrir en Google Maps
                   </button>
                 )}
@@ -280,11 +289,11 @@ export function FloralRomanceTemplate({
         )}
 
         {/* HISTORIA */}
-        {invitation.showStory !== false && invitation.storyText && (
+        {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
           <section className="content-section">
             <p className="eyebrow">Nuestra Historia</p>
             <h2>Un camino juntos</h2>
-            <p className="story-text">{invitation.storyText}</p>
+            {invitation.storyText && <p className="story-text">{invitation.storyText}</p>}
             {storyPhotos.length > 0 && (
               <div className="story-gallery">
                 {storyPhotos.map((photo) => (
@@ -365,25 +374,14 @@ export function FloralRomanceTemplate({
             <p className="eyebrow">Regalos</p>
             <h2>Un detalle para nosotros</h2>
             {giftOptions.length > 0 ? (
-              <div className="gift-list">
-                {giftOptions.map((gift, index) => (
-                  <article className="gift-card" key={`${gift.title}-${index}`}>
-                    <p className="eyebrow">{gift.type || 'Mesa de regalos'}</p>
-                    <h3>{gift.title || 'Detalle'}</h3>
-                    <p className="muted-text">{gift.details || 'Gracias por tu cariño.'}</p>
-                    {gift.url && (
-                      <button type="button" className="secondary-button" onClick={() => openMap(gift.url)}>
-                        Ver enlace
-                      </button>
-                    )}
-                  </article>
-                ))}
+              <div className="gift-list floral-gift-list">
+                <GiftOptionsList options={giftOptions} rowClassName="gift-card floral-gift-row" infoClassName="floral-gift-info" labelClassName="floral-gift-title" valueClassName="floral-gift-value" buttonClassName="banking-copy-action-btn" />
               </div>
             ) : (
               <div className="gift-registry">
                 <p>El mejor regalo es tu presencia. Si deseas hacernos un presente, puedes consultar nuestra mesa de regalos.</p>
                 {invitation.giftRegistryUrl && (
-                  <button type="button" className="primary-button" onClick={() => openMap(invitation.giftRegistryUrl)}>
+                  <button type="button" className="gift-registry-action-btn" onClick={() => openMap(invitation.giftRegistryUrl)}>
                     Ver mesa de regalos
                   </button>
                 )}
@@ -425,20 +423,7 @@ export function FloralRomanceTemplate({
         )}
 
         {/* GALERÍA */}
-        {photos.length > 0 && (
-          <section className="gallery-section">
-            <p className="eyebrow">Nuestros recuerdos</p>
-            <h2>Sesión preboda</h2>
-            <div className="gallery-grid">
-              {photos.filter((photo) => photo.section === 'GALLERY').map((photo) => (
-                <figure key={photo.id} className="gallery-item">
-                  <img src={getImageUrl(photo.imageUrl)} alt={photo.caption || 'Foto de la sesión preboda'} />
-                  {photo.caption && <figcaption>{photo.caption}</figcaption>}
-                </figure>
-              ))}
-            </div>
-          </section>
-        )}
+        <InvitationGallery photos={galleryPhotos} className="gallery-section" />
 
         {/* CONFIRMACIÓN RSVP */}
         {rsvp && (
@@ -475,10 +460,10 @@ export function FloralRomanceTemplate({
                 Mensaje para los novios
                 <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Opcional" rows="3" />
               </label>
-              {error && <p className="form-error" role="alert">{error}</p>}
-              {success && <p className="form-success" role="status">{success}</p>}
-              <button className="primary-button" type="submit" disabled={saving}>
-                {saving ? 'Guardando...' : 'Enviar confirmación'}
+              <FormFeedback type="error" message={error} />
+              <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
+              <button className="editorial-submit-btn floral-submit-btn" type="submit" disabled={saving}>
+                {saving ? 'Guardando...' : 'Confirmar asistencia'}
               </button>
 
               {/* Botón de Pase de Acceso elegante y destacado */}

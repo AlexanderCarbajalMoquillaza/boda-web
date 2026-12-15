@@ -32,22 +32,40 @@ public class WeddingService {
     }
 
     public List<WeddingResponse> findAll() {
+        if (!WeddingAccess.isCurrentUserAdmin()) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo el administrador puede ver todas las bodas");
+        }
         return weddingRepository.findAll()
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    public List<WeddingResponse> findByUser(Long userId) {
+    public List<WeddingResponse> findByUser(Long userId, String email) {
+        AppUser requester = appUserRepository.findByEmail(email)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Sesión no válida"));
+        if (!requester.getId().equals(userId) && !WeddingAccess.isCurrentUserAdmin()) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo puedes ver tus propias bodas");
+        }
         return weddingRepository.findByOwnerUserId(userId)
                 .stream()
                 .map(this::toResponse)
                 .toList();
     }
 
-    public WeddingResponse create(WeddingRequest request) {
-        AppUser ownerUser = appUserRepository.findById(request.getOwnerUserId())
+    public WeddingResponse create(WeddingRequest request, String email) {
+        AppUser requester = appUserRepository.findByEmail(email)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Sesión no válida"));
+        boolean admin = WeddingAccess.isCurrentUserAdmin();
+        Long ownerId = request.getOwnerUserId() != null ? request.getOwnerUserId() : requester.getId();
+        if (!admin && !ownerId.equals(requester.getId())) {
+            throw new org.springframework.security.access.AccessDeniedException("Solo puedes crear bodas para tu propia cuenta");
+        }
+        AppUser ownerUser = appUserRepository.findById(ownerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        if (!ownerUser.isActive()) {
+            throw new com.boda.planner.exception.BusinessRuleException("La cuenta de " + ownerUser.getFullName() + " está desactivada. Reactívala antes de crearle una boda.");
+        }
 
         Wedding wedding = new Wedding();
         wedding.setOwnerUser(ownerUser);
@@ -111,6 +129,10 @@ public class WeddingService {
         if (request.getBackgroundColor() != null && !request.getBackgroundColor().isBlank()) wedding.setBackgroundColor(request.getBackgroundColor());
         if (request.getLateralColor() != null && !request.getLateralColor().isBlank()) wedding.setLateralColor(request.getLateralColor());
         if (request.getTemplateId() != null && !request.getTemplateId().isBlank()) wedding.setTemplateId(request.getTemplateId());
+        wedding.setFontNames(blankToNull(request.getFontNames()));
+        wedding.setFontGuest(blankToNull(request.getFontGuest()));
+        wedding.setFontTitles(blankToNull(request.getFontTitles()));
+        wedding.setFontText(blankToNull(request.getFontText()));
         wedding.setBrideFatherName(request.getBrideFatherName());
         wedding.setBrideMotherName(request.getBrideMotherName());
         wedding.setGroomFatherName(request.getGroomFatherName());
@@ -119,7 +141,7 @@ public class WeddingService {
         wedding.setGodmotherName(request.getGodmotherName());
         wedding.setWelcomeCitation(request.getWelcomeCitation());
         wedding.setCustomLogoUrl(request.getCustomLogoUrl());
-        wedding.setNotificationEmail(request.getNotificationEmail());
+        wedding.setNotificationEmail(NotificationEmails.normalizeForStorage(request.getNotificationEmail(), wedding.getOwnerUser().getEmail()));
         return toContentResponse(weddingRepository.save(wedding));
     }
 
@@ -188,9 +210,7 @@ public class WeddingService {
     private Wedding owned(Long weddingId, String email) {
         Wedding wedding = weddingRepository.findById(weddingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Boda no encontrada"));
-        if (!wedding.getOwnerUser().getEmail().equalsIgnoreCase(email)) {
-            throw new org.springframework.security.access.AccessDeniedException("No tienes permiso para gestionar esta boda");
-        }
+        WeddingAccess.verifyCanManage(wedding, email);
         return wedding;
     }
 
@@ -232,6 +252,10 @@ public class WeddingService {
         response.setBackgroundColor(wedding.getBackgroundColor());
         response.setLateralColor(wedding.getLateralColor() != null ? wedding.getLateralColor() : "#e8efe9");
         response.setTemplateId(wedding.getTemplateId() != null ? wedding.getTemplateId() : "FLORAL_ROMANCE");
+        response.setFontNames(wedding.getFontNames());
+        response.setFontGuest(wedding.getFontGuest());
+        response.setFontTitles(wedding.getFontTitles());
+        response.setFontText(wedding.getFontText());
         response.setBrideFatherName(wedding.getBrideFatherName());
         response.setBrideMotherName(wedding.getBrideMotherName());
         response.setGroomFatherName(wedding.getGroomFatherName());
@@ -241,9 +265,9 @@ public class WeddingService {
         response.setWelcomeCitation(wedding.getWelcomeCitation());
         response.setCustomLogoUrl(wedding.getCustomLogoUrl());
         response.setDoorAccessKey(wedding.getDoorAccessKey());
-        response.setNotificationEmail(wedding.getNotificationEmail() != null && !wedding.getNotificationEmail().isBlank()
-                ? wedding.getNotificationEmail()
-                : wedding.getOwnerUser().getEmail());
+        String ownerEmail = wedding.getOwnerUser().getEmail();
+        response.setOwnerEmail(ownerEmail);
+        response.setNotificationEmail(String.join(", ", NotificationEmails.parse(wedding.getNotificationEmail(), ownerEmail)));
         return response;
     }
 
@@ -282,7 +306,7 @@ public class WeddingService {
     }
 
     private WeddingResponse toResponse(Wedding wedding) {
-        return new WeddingResponse(
+        WeddingResponse response = new WeddingResponse(
                 wedding.getId(),
                 wedding.getTitle(),
                 wedding.getPartnerOneName(),
@@ -292,5 +316,14 @@ public class WeddingService {
                 wedding.getMaxRegisteredGuests(),
                 wedding.getOwnerUser().getFullName()
         );
+        response.setOwnerUserId(wedding.getOwnerUser().getId());
+        response.setOwnerEmail(wedding.getOwnerUser().getEmail());
+        response.setOwnerActive(wedding.getOwnerUser().isActive());
+        response.setInvitationPublic(Boolean.TRUE.equals(wedding.getInvitationPublic()));
+        return response;
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

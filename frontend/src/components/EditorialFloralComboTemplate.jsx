@@ -1,10 +1,16 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
+import { GiftOptionsList } from './GiftOptionsList'
+import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
+import { FormFeedback } from './FormFeedback'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
+const seaGlassTopRight = '/illustrations/seaglass-corner-top-right.png'
+const seaGlassBottomLeft = '/illustrations/seaglass-corner-bottom-left.png'
 const seaGlassBottomRight = '/illustrations/seaglass-corner-bottom-right.png'
 const seaGlassDividerCluster = '/illustrations/seaglass-divider-cluster.png'
 const seaGlassBouquet = '/illustrations/seaglass-bouquet.png'
@@ -13,7 +19,6 @@ const seaGlassVertical = '/illustrations/seaglass-vertical.png'
 export function EditorialFloralComboTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -34,6 +39,7 @@ export function EditorialFloralComboTemplate({
   setHeroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -50,7 +56,6 @@ export function EditorialFloralComboTemplate({
   handleSubmit,
   formatDate,
 }) {
-  const [copiedAccount, setCopiedAccount] = useState(false)
 
   // Separar ubicaciones para Ceremonia y Recepción
   const ceremonyLocation = locations.find((loc) => /ceremonia|iglesia|templo|misa/i.test(loc.type || loc.name)) || locations[0]
@@ -59,12 +64,6 @@ export function EditorialFloralComboTemplate({
   const ceremonyTime = schedule.find((item) => /ceremonia|misa|iglesia/i.test(item.title))?.time || '15:00'
   const receptionTime = schedule.find((item) => /recepci|fiesta|cena|brindis/i.test(item.title))?.time || '18:00'
 
-  function copyText(text) {
-    if (!text) return
-    navigator.clipboard?.writeText(text)
-    setCopiedAccount(true)
-    setTimeout(() => setCopiedAccount(false), 2500)
-  }
 
   const dressCodePalette = React.useMemo(() => {
     try {
@@ -99,7 +98,7 @@ export function EditorialFloralComboTemplate({
       {/* 1. PORTADA DE INICIO HÍBRIDA (PLANTILLA 3): Sobre + Flores Sea Glass + Espaciado refinado */}
       {!isOpened && (
         <div className={`invitation-cover combo-cover ${isOpening ? 'is-opening' : ''}`}>
-          {/* Múltiples flores estáticas en paleta Sea Glass */}
+          {/* Esquinas florales botánicas Sea Glass perfectamente equilibradas en las 4 esquinas */}
           <img
             src={seaGlassTopLeft}
             alt=""
@@ -107,15 +106,21 @@ export function EditorialFloralComboTemplate({
             aria-hidden="true"
           />
           <img
-            src={seaGlassBottomRight}
+            src={seaGlassTopRight}
             alt=""
-            className="editorial-corner-floral corner-br"
+            className="editorial-corner-floral corner-tr"
             aria-hidden="true"
           />
           <img
-            src={seaGlassVertical}
+            src={seaGlassBottomLeft}
             alt=""
-            className="cover-floral-image cover-floral-vertical"
+            className="editorial-corner-floral corner-bl"
+            aria-hidden="true"
+          />
+          <img
+            src={seaGlassBottomRight}
+            alt=""
+            className="editorial-corner-floral corner-br"
             aria-hidden="true"
           />
           <img
@@ -139,27 +144,15 @@ export function EditorialFloralComboTemplate({
             <p className="cover-date">{formatDate(invitation.weddingDate)}</p>
 
             {/* Sobre interactivo con monograma */}
-            <button
-              className="envelope-visual"
-              type="button"
-              onClick={openInvitation}
-              disabled={isOpening}
-              aria-label="Abrir invitación"
-            >
-              <span className="envelope-image-wrap">
-                <img
-                  className="envelope-reference-image"
-                  src={coverReferenceImage}
-                  alt="Sobre de la invitación"
-                />
-                <span className="envelope-initials" aria-hidden="true">
-                  {envelopeMonogram}
-                </span>
-              </span>
-              <span className="envelope-open-label">
-                {isOpening ? 'Abriendo invitación...' : 'Dar click para abrir'}
-              </span>
-            </button>
+            <AnimatedWeddingEnvelope
+              isOpening={isOpening}
+              onOpen={openInvitation}
+              partnerOneName={invitation.partnerOneName}
+              partnerTwoName={invitation.partnerTwoName}
+              weddingDate={invitation.weddingDate}
+              envelopeMonogram={envelopeMonogram}
+              formatDate={formatDate}
+            />
 
             {/* Nombre de la familia invitada posicionado un poco más abajo */}
             {rsvp && (
@@ -339,7 +332,6 @@ export function EditorialFloralComboTemplate({
                     onClick={() => openMap(ceremonyLocation.mapUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -360,7 +352,6 @@ export function EditorialFloralComboTemplate({
                     onClick={() => openMap(receptionLocation?.mapUrl || mapExternalUrl)}
                   >
                     <span>Ver mapa</span>
-                    <span aria-hidden="true">↗</span>
                   </button>
                 )}
               </article>
@@ -369,11 +360,11 @@ export function EditorialFloralComboTemplate({
         )}
 
         {/* CARD 3: HISTORIA DE AMOR */}
-        {invitation.showStory !== false && invitation.storyText && (
+        {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
           <section className="editorial-card story-card">
             <h2 className="editorial-section-title">NUESTRA HISTORIA</h2>
             <div className="story-editorial-body">
-              <p className="story-lead-paragraph">{invitation.storyText}</p>
+              {invitation.storyText && <p className="story-lead-paragraph">{invitation.storyText}</p>}
             </div>
             {storyPhotos.length > 0 && (
               <div className="editorial-story-gallery">
@@ -436,40 +427,23 @@ export function EditorialFloralComboTemplate({
               {giftOptions.length > 0 && (
                 <div className="gift-box-item">
                   <div className="gift-box-header">
-                    <span className="gift-pill-tag">TRANSFERENCIA BANCARIA</span>
+                    <span className="gift-pill-tag">OPCIONES DE REGALO</span>
                   </div>
                   <div className="banking-list-cards">
-                    {giftOptions.map((opt, i) => (
-                      <div className="banking-card-row" key={i}>
-                        <div className="banking-card-info">
-                          <p className="banking-type-label">{opt.title || opt.type}</p>
-                          <p className="banking-account-number">{opt.details}</p>
-                        </div>
-                        {opt.details && (
-                          <button
-                            type="button"
-                            className="banking-copy-action-btn"
-                            onClick={() => copyText(opt.details)}
-                          >
-                            {copiedAccount ? '¡Copiado!' : 'Copiar datos'}
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                    <GiftOptionsList options={giftOptions} rowClassName="banking-card-row" infoClassName="banking-card-info" labelClassName="banking-type-label" valueClassName="banking-account-number" buttonClassName="banking-copy-action-btn" />
                   </div>
                 </div>
               )}
 
-              {(invitation.giftRegistryUrl || giftOptions.some((g) => g.url)) && (
+              {invitation.giftRegistryUrl && (
                 <div className="gift-box-item registry-external-item">
                   <a
                     className="gift-registry-action-btn"
-                    href={invitation.giftRegistryUrl || giftOptions.find((g) => g.url)?.url}
+                    href={invitation.giftRegistryUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
                     <span>VER MESA DE REGALOS</span>
-                    <span aria-hidden="true">→</span>
                   </a>
                 </div>
               )}
@@ -521,6 +495,9 @@ export function EditorialFloralComboTemplate({
             )}
           </section>
         )}
+
+        {/* CARD: SESIÓN PREBODA (fotos con ubicación "Sesión preboda") */}
+        <InvitationGallery photos={galleryPhotos} className="editorial-card gallery-card" titleClassName="editorial-section-title" title="SESIÓN PREBODA" eyebrow="" />
 
         {/* CARD 7: CONFIRMACIÓN DE ASISTENCIA (RSVP) */}
         <section className="editorial-card rsvp-card">
@@ -578,8 +555,8 @@ export function EditorialFloralComboTemplate({
                 />
               </label>
 
-              {error && <p className="editorial-form-error">{error}</p>}
-              {success && <p className="editorial-form-success">{success}</p>}
+              <FormFeedback type="error" message={error} />
+              <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
 
               <button type="submit" className="editorial-submit-btn" disabled={saving}>
                 {saving ? 'Guardando confirmación...' : 'Confirmar Asistencia'}

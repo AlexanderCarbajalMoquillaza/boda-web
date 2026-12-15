@@ -1,10 +1,16 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { getImageUrl } from '../services/api'
+import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
+import { GiftOptionsList } from './GiftOptionsList'
+import { AnimatedWeddingEnvelope } from './AnimatedWeddingEnvelope'
+import { FormFeedback } from './FormFeedback'
 
 const coverReferenceImage = '/illustrations/cover-envelope-reference.png'
 const seaGlassTopLeft = '/illustrations/seaglass-corner-top-left.png'
+const seaGlassTopRight = '/illustrations/seaglass-corner-top-right.png'
+const seaGlassBottomLeft = '/illustrations/seaglass-corner-bottom-left.png'
 const seaGlassBottomRight = '/illustrations/seaglass-corner-bottom-right.png'
 const seaGlassDividerCluster = '/illustrations/seaglass-divider-cluster.png'
 const seaGlassBouquet = '/illustrations/seaglass-bouquet.png'
@@ -13,7 +19,6 @@ const seaGlassVertical = '/illustrations/seaglass-vertical.png'
 export function BohoRusticTemplate({
   invitation,
   rsvp,
-  photos,
   audio,
   musicOn,
   toggleMusic,
@@ -33,6 +38,7 @@ export function BohoRusticTemplate({
   heroIndex,
   storyPhotos,
   footerPhoto,
+  galleryPhotos = [],
   countdown,
   locations,
   schedule,
@@ -49,7 +55,6 @@ export function BohoRusticTemplate({
   handleSubmit,
   formatDate,
 }) {
-  const [copiedAccount, setCopiedAccount] = useState(false)
 
   // Separar ubicaciones para Ceremonia y Recepción
   const ceremonyLocation = locations.find((loc) => /ceremonia|iglesia|templo|misa/i.test(loc.type || loc.name)) || locations[0]
@@ -58,12 +63,6 @@ export function BohoRusticTemplate({
   const ceremonyTime = schedule.find((item) => /ceremonia|misa|iglesia/i.test(item.title))?.time || '15:00'
   const receptionTime = schedule.find((item) => /recepci|fiesta|cena|brindis/i.test(item.title))?.time || '17:00'
 
-  function copyText(text) {
-    if (!text) return
-    navigator.clipboard?.writeText(text)
-    setCopiedAccount(true)
-    setTimeout(() => setCopiedAccount(false), 2500)
-  }
 
   // Paleta de dress code personalizada (si está activada)
   const dressCodePalette = React.useMemo(() => {
@@ -87,9 +86,8 @@ export function BohoRusticTemplate({
   const initialTwo = invitation.partnerTwoName ? invitation.partnerTwoName.trim().charAt(0).toUpperCase() : 'B'
 
   // Fotos para el layout boho vertical
-  const mainPhoto = heroPhotos[heroIndex % (heroPhotos.length || 1)] || photos[0]
-  const secondPhoto = storyPhotos[0] || heroPhotos[1] || photos[1] || mainPhoto
-  const thirdPhoto = storyPhotos[1] || heroPhotos[2] || photos[2] || secondPhoto
+  // Cada foto solo aparece en la sección que eligieron los novios en el panel.
+  const mainPhoto = heroPhotos.length > 0 ? heroPhotos[heroIndex % heroPhotos.length] : null
 
   const hasFamilyBlessing = Boolean(
     invitation.brideMotherName ||
@@ -105,10 +103,11 @@ export function BohoRusticTemplate({
       {/* 1. PORTADA DE INICIO CON PALETA SEA GLASS Y ESPACIADOS MEJORADOS */}
       {!isOpened && (
         <div className={`invitation-cover ${isOpening ? 'is-opening' : ''}`}>
-          {/* Múltiples flores estáticas en paleta Sea Glass para decorar ricamente la portada */}
+          {/* Esquinas florales botánicas Sea Glass en las 4 esquinas y flor central en el medio abajo */}
           <img className="cover-floral-image cover-floral-tl" src={seaGlassTopLeft} alt="" aria-hidden="true" />
+          <img className="cover-floral-image cover-floral-tr" src={seaGlassTopRight} alt="" aria-hidden="true" />
+          <img className="cover-floral-image cover-floral-bl" src={seaGlassBottomLeft} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-br" src={seaGlassBottomRight} alt="" aria-hidden="true" />
-          <img className="cover-floral-image cover-floral-vertical" src={seaGlassVertical} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-bottom" src={seaGlassBouquet} alt="" aria-hidden="true" />
 
           <div className="invitation-cover-content">
@@ -122,23 +121,15 @@ export function BohoRusticTemplate({
 
             <p className="cover-date">{formatDate(invitation.weddingDate)}</p>
 
-            <button
-              className="envelope-visual"
-              type="button"
-              onClick={openInvitation}
-              disabled={isOpening}
-              aria-label="Abrir invitación"
-            >
-              <span className="envelope-image-wrap">
-                <img
-                  className="envelope-reference-image"
-                  src={coverReferenceImage}
-                  alt="Sobre de la invitación"
-                />
-                <span className="envelope-initials" aria-hidden="true">{envelopeMonogram}</span>
-              </span>
-              <span className="envelope-open-label">{isOpening ? 'Abriendo...' : 'Dar click para abrir'}</span>
-            </button>
+            <AnimatedWeddingEnvelope
+              isOpening={isOpening}
+              onOpen={openInvitation}
+              partnerOneName={invitation.partnerOneName}
+              partnerTwoName={invitation.partnerTwoName}
+              weddingDate={invitation.weddingDate}
+              envelopeMonogram={envelopeMonogram}
+              formatDate={formatDate}
+            />
 
             {rsvp && (
               <div className="cover-guest-family-lower">
@@ -160,9 +151,10 @@ export function BohoRusticTemplate({
         )}
 
         <div className="boho-column-sheet">
-          {/* Bouquet floral Sea Glass en la esquina superior izquierda */}
+          {/* Esquinas florales botánicas Sea Glass en ambas esquinas superiores */}
           <div className="boho-top-floral-wrap" aria-hidden="true">
-            <img src={seaGlassTopLeft} alt="" className="boho-corner-img" />
+            <img src={seaGlassTopLeft} alt="" className="boho-corner-img boho-corner-left" />
+            <img src={seaGlassTopRight} alt="" className="boho-corner-img boho-corner-right" />
           </div>
 
           {/* Versículo bíblico / Cita de amor dinámica */}
@@ -195,6 +187,11 @@ export function BohoRusticTemplate({
             <p className="boho-we-marry-text">¡NOS CASAMOS!</p>
           </section>
 
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
+
           {/* Reproductor de música inline con diseño fiel al requerimiento */}
           {audio && (
             <WeddingMusicPlayer
@@ -212,6 +209,11 @@ export function BohoRusticTemplate({
               </div>
             </section>
           )}
+
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
 
           {/* Bendición de los padres y padrinos */}
           {hasFamilyBlessing && (
@@ -247,6 +249,11 @@ export function BohoRusticTemplate({
               </div>
             </section>
           )}
+
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
 
           {/* Sección Nosotros: Nombres caligráficos y ramillete lateral Sea Glass */}
           <section className="boho-couple-hero-section">
@@ -310,12 +317,28 @@ export function BohoRusticTemplate({
             <img src={seaGlassDividerCluster} alt="" />
           </div>
 
-          {secondPhoto && (
-            <div className="boho-deckle-photo-wrap">
-              <div className="boho-torn-paper-frame">
-                <img src={getImageUrl(secondPhoto.imageUrl)} alt={secondPhoto.caption || 'Momentos de amor'} className="boho-torn-img" />
-              </div>
-            </div>
+          {/* Nuestra historia: texto y fotos con ubicación "Historia" */}
+          {invitation.showStory !== false && (invitation.storyText || storyPhotos.length > 0) && (
+            <section className="boho-story-section" aria-labelledby="boho-story-title">
+              <h2 id="boho-story-title" className="boho-itinerary-heading">Nuestra historia</h2>
+              {invitation.storyText && <p className="boho-story-text">{invitation.storyText}</p>}
+              {storyPhotos[0] && (
+                <div className="boho-deckle-photo-wrap">
+                  <div className="boho-torn-paper-frame">
+                    <img src={getImageUrl(storyPhotos[0].imageUrl)} alt={storyPhotos[0].caption || 'Nuestra historia'} className="boho-torn-img" />
+                  </div>
+                </div>
+              )}
+              {storyPhotos.length > 1 && (
+                <div className="invitation-gallery-grid boho-story-grid">
+                  {storyPhotos.slice(1).map((photo) => (
+                    <figure key={photo.id} className="invitation-gallery-item">
+                      <img src={getImageUrl(photo.imageUrl)} alt={photo.caption || 'Nuestra historia'} loading="lazy" />
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
           {/* Ubicación y Horario (Ceremonia y Recepción) */}
@@ -359,6 +382,11 @@ export function BohoRusticTemplate({
             </article>
           </section>
 
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
+
           {/* AGENDA DE ACTIVIDADES: Solo se muestran los ítems configurados en el panel de novios */}
           {invitation.showSchedule !== false && schedule.length > 0 && (
             <section className="boho-itinerary-section">
@@ -380,14 +408,10 @@ export function BohoRusticTemplate({
             </section>
           )}
 
-          {/* Tercera Foto Rasgada */}
-          {thirdPhoto && (
-            <div className="boho-deckle-photo-wrap">
-              <div className="boho-torn-paper-frame">
-                <img src={getImageUrl(thirdPhoto.imageUrl)} alt={thirdPhoto.caption || 'Nuestra historia'} className="boho-torn-img" />
-              </div>
-            </div>
-          )}
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
 
           {/* Código de Vestimenta: Imagen oficial de novios o ilustración formal en blanco y negro */}
           {invitation.showDressCode !== false && (
@@ -428,6 +452,11 @@ export function BohoRusticTemplate({
             </section>
           )}
 
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
+
           {/* Sugerencia de Regalos */}
           {invitation.showGiftRegistry !== false && (giftOptions.length > 0 || invitation.giftRegistryUrl) && (
             <section className="boho-gifts-section">
@@ -447,28 +476,27 @@ export function BohoRusticTemplate({
 
                 {giftOptions.length > 0 && (
                   <div className="boho-gift-card">
-                    <p className="boho-gift-tag">TRANSFERENCIA</p>
-                    {giftOptions.map((opt, i) => (
-                      <div className="boho-bank-row" key={i}>
-                        <div className="bank-meta">
-                          <strong>{opt.title || opt.type}</strong>
-                          <span>{opt.details}</span>
-                        </div>
-                        {opt.details && (
-                          <button
-                            type="button"
-                            className="boho-copy-btn"
-                            onClick={() => copyText(opt.details)}
-                          >
-                            {copiedAccount ? '¡Copiado!' : 'Copiar datos'}
-                          </button>
-                        )}
-                      </div>
-                    ))}
+                    <p className="boho-gift-tag">OPCIONES DE REGALO</p>
+                    <GiftOptionsList options={giftOptions} rowClassName="boho-bank-row" infoClassName="bank-meta" labelClassName="bank-meta-label" valueClassName="bank-meta-value" buttonClassName="boho-copy-btn" />
                   </div>
                 )}
               </div>
             </section>
+          )}
+
+          {/* Separador floral botánico Sea Glass */}
+          <div className="boho-section-floral-divider" aria-hidden="true">
+            <img src={seaGlassDividerCluster} alt="" />
+          </div>
+
+          {/* Sesión preboda (fotos con ubicación "Sesión preboda") */}
+          {galleryPhotos.length > 0 && (
+            <>
+              <InvitationGallery photos={galleryPhotos} className="boho-gallery-section" titleClassName="boho-itinerary-heading" />
+              <div className="boho-section-floral-divider" aria-hidden="true">
+                <img src={seaGlassDividerCluster} alt="" />
+              </div>
+            </>
           )}
 
           {/* Confirmar Asistencia (RSVP) */}
@@ -532,8 +560,8 @@ export function BohoRusticTemplate({
                   />
                 </label>
 
-                {error && <p className="boho-form-error">{error}</p>}
-                {success && <p className="boho-form-success">{success}</p>}
+                <FormFeedback type="error" message={error} />
+                <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
 
                 <button type="submit" className="boho-submit-btn" disabled={saving}>
                   {saving ? 'Guardando...' : 'Confirmar Asistencia'}
@@ -575,6 +603,7 @@ export function BohoRusticTemplate({
               </div>
             </div>
           )}
+
         </div>
       </div>
     </div>

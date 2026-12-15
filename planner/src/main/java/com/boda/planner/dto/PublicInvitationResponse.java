@@ -38,6 +38,10 @@ public class PublicInvitationResponse {
     private String backgroundColor;
     private String lateralColor;
     private String templateId;
+    private String fontNames;
+    private String fontGuest;
+    private String fontTitles;
+    private String fontText;
     private String brideFatherName;
     private String brideMotherName;
     private String groomFatherName;
@@ -169,6 +173,14 @@ public class PublicInvitationResponse {
     public String getBackgroundColor() { return backgroundColor; }
     public String getLateralColor() { return lateralColor; }
     public void setLateralColor(String value) { this.lateralColor = value; }
+    public String getFontNames() { return fontNames; }
+    public void setFontNames(String value) { this.fontNames = value; }
+    public String getFontGuest() { return fontGuest; }
+    public void setFontGuest(String value) { this.fontGuest = value; }
+    public String getFontTitles() { return fontTitles; }
+    public void setFontTitles(String value) { this.fontTitles = value; }
+    public String getFontText() { return fontText; }
+    public void setFontText(String value) { this.fontText = value; }
     public String getTemplateId() { return templateId; }
     public Boolean getShowDressCodePalette() { return showDressCodePalette; }
     public String getDressCodeColorsJson() { return dressCodeColorsJson; }

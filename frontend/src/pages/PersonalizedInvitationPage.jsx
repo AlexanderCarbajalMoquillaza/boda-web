@@ -4,6 +4,7 @@ import { getInvitationBySlug, getPublicAudio, getPublicPhotos, getRsvpByToken, s
 import { FloralRomanceTemplate } from '../components/FloralRomanceTemplate'
 import { EditorialCardsTemplate } from '../components/EditorialCardsTemplate'
 import { EditorialFloralComboTemplate } from '../components/EditorialFloralComboTemplate'
+import { invitationFontProps, useGoogleFonts } from '../utils/invitationFonts'
 import { BohoRusticTemplate } from '../components/BohoRusticTemplate'
 
 function formatDate(date) {
@@ -44,15 +45,18 @@ function PersonalizedInvitationPage() {
   const [confirmationSaved, setConfirmationSaved] = useState(false)
   const [heroIndex, setHeroIndex] = useState(0)
   const [countdown, setCountdown] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     async function loadPage() {
       try {
+        setLoading(true)
+        setError('')
         const [invitationData, rsvpData, photoData, audioData] = await Promise.all([
           getInvitationBySlug(slug),
           getRsvpByToken(slug, token),
-          getPublicPhotos(slug),
-          getPublicAudio(slug),
+          getPublicPhotos(slug).catch(() => []),
+          getPublicAudio(slug).catch(() => null),
         ])
         setInvitation(invitationData)
         setRsvp(rsvpData)
@@ -64,18 +68,19 @@ function PersonalizedInvitationPage() {
       } catch (requestError) {
         setError(requestError.response?.status === 404
           ? 'Este enlace de invitación no existe o ya no está disponible.'
-          : 'No pudimos cargar la invitación. Comprueba que el backend esté activo.')
+          : 'No pudimos cargar tu invitación en este momento. Inténtalo de nuevo en unos segundos.')
       } finally {
         setLoading(false)
       }
     }
 
     loadPage()
-  }, [slug, token])
+  }, [slug, token, reloadKey])
 
   const heroPhotos = photos.filter((photo) => photo.visible && photo.section === 'HERO')
   const storyPhotos = photos.filter((photo) => photo.visible && photo.section === 'STORY')
   const footerPhoto = photos.find((photo) => photo.visible && photo.section === 'FOOTER')
+  const galleryPhotos = photos.filter((photo) => photo.visible && photo.section === 'GALLERY')
   const schedule = parseList(invitation?.scheduleJson)
   const faqs = parseList(invitation?.faqJson)
   const tables = parseList(invitation?.tablesJson)
@@ -168,7 +173,8 @@ function PersonalizedInvitationPage() {
       await player.play()
       setMusicOn(true)
     } catch {
-      setError('Pulsa nuevamente el control para reproducir la música.')
+      // El navegador bloqueó el audio: el botón queda en pausa y el invitado puede reintentar.
+      setMusicOn(false)
     }
   }
 
@@ -183,11 +189,21 @@ function PersonalizedInvitationPage() {
         // Reproducción de audio en dispositivos móviles sujeta a interacción del usuario
       }
     }
-    window.setTimeout(() => setIsOpened(true), 620)
+    window.setTimeout(() => setIsOpened(true), 2800)
   }
 
-  if (loading) return <main className="status-screen">Cargando tu invitación...</main>
-  if (error && !rsvp) return <main className="status-screen error-screen">{error}</main>
+  useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])
+  const fontProps = invitationFontProps(invitation)
+
+  if (loading) return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando tu invitación…</main>
+  if (error && !rsvp) {
+    return (
+      <main className="status-screen error-screen" role="alert">
+        <p>{error}</p>
+        <button type="button" className="status-retry-btn" onClick={() => setReloadKey((key) => key + 1)}>Reintentar</button>
+      </main>
+    )
+  }
 
   const templateId = invitation?.templateId || 'FLORAL_ROMANCE'
   const isEditorial = templateId === 'EDITORIAL_CARDS' || templateId === 'EDITORIAL_FLORAL_COMBO'
@@ -217,6 +233,7 @@ function PersonalizedInvitationPage() {
     setHeroIndex,
     storyPhotos,
     footerPhoto,
+    galleryPhotos,
     countdown,
     locations,
     schedule,
@@ -245,12 +262,13 @@ function PersonalizedInvitationPage() {
 
   return (
     <main
-      className={`personalized-page ${themeClass}`}
+      className={`personalized-page ${themeClass} ${fontProps.className}`}
       style={{
         '--primary-color': invitation.primaryColor || '#7fb3a8',
         '--accent-color': invitation.accentColor || '#b79a62',
         '--invitation-background': invitation.backgroundColor || '#f4f1ea',
         '--invitation-lateral': invitation.lateralColor || invitation.backgroundColor || '#e8efe9',
+        ...fontProps.style,
       }}
     >
       {templateId === 'EDITORIAL_CARDS' && <EditorialCardsTemplate {...templateProps} />}

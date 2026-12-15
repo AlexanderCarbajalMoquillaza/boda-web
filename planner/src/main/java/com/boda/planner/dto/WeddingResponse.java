@@ -11,6 +11,10 @@ public class WeddingResponse {
     private String invitationSlug;
     private Integer maxRegisteredGuests;
     private String ownerFullName;
+    private Long ownerUserId;
+    private String ownerEmail;
+    private boolean ownerActive = true;
+    private boolean invitationPublic;
 
     public WeddingResponse(
             Long id,
@@ -63,4 +67,13 @@ public class WeddingResponse {
     public String getOwnerFullName() {
         return ownerFullName;
     }
+
+    public Long getOwnerUserId() { return ownerUserId; }
+    public void setOwnerUserId(Long ownerUserId) { this.ownerUserId = ownerUserId; }
+    public String getOwnerEmail() { return ownerEmail; }
+    public void setOwnerEmail(String ownerEmail) { this.ownerEmail = ownerEmail; }
+    public boolean isOwnerActive() { return ownerActive; }
+    public void setOwnerActive(boolean ownerActive) { this.ownerActive = ownerActive; }
+    public boolean isInvitationPublic() { return invitationPublic; }
+    public void setInvitationPublic(boolean invitationPublic) { this.invitationPublic = invitationPublic; }
 }

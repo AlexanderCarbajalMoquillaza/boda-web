@@ -23,9 +23,23 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Reintenta GET ante fallos transitorios (red caída o 5xx, p. ej. la BD despertando).
+const RETRYABLE_STATUS = new Set([500, 502, 503, 504])
+const MAX_GET_RETRIES = 2
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error),
+  async (error) => {
+    const config = error.config
+    const status = error.response?.status
+    const isGet = config && (config.method || 'get').toLowerCase() === 'get'
+    const retryable = !error.response || RETRYABLE_STATUS.has(status)
+    if (!isGet || !retryable || axios.isCancel(error)) return Promise.reject(error)
+    config.__retryCount = (config.__retryCount || 0) + 1
+    if (config.__retryCount > MAX_GET_RETRIES) return Promise.reject(error)
+    await new Promise((resolve) => setTimeout(resolve, 700 * config.__retryCount))
+    return api(config)
+  },
 )
 
 export function getImageUrl(imageUrl) {
@@ -218,3 +232,33 @@ export async function toggleDoorCheckInPublic(slug, doorKey, payload) {
 }
 
 export default api
+
+export async function requestPasswordReset(email) {
+  const response = await api.post('/auth/forgot-password', { email })
+  return response.data
+}
+
+export async function resetPassword(token, newPassword) {
+  const response = await api.post('/auth/reset-password', { token, newPassword })
+  return response.data
+}
+
+export async function deactivateAdminUser(userId, reason, token) {
+  const response = await api.post(`/admin/users/${userId}/deactivate`, { reason }, { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export async function reactivateAdminUser(userId, token) {
+  const response = await api.post(`/admin/users/${userId}/reactivate`, {}, { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export async function resendWelcomeEmail(userId, token) {
+  const response = await api.post(`/admin/users/${userId}/resend-welcome`, {}, { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
+
+export async function getAllWeddings(token) {
+  const response = await api.get('/weddings', { headers: { Authorization: `Bearer ${token}` } })
+  return response.data
+}
