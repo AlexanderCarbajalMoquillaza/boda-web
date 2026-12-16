@@ -5487,7 +5487,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Texto: párrafos, direcciones, notas, avisos */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.welcome-text, .story-text, .story-lead-paragraph, .boho-story-text, .rsvp-limit, .rsvp-count, .muted-text, .schedule-list p, .timeline-event-notes, .step-desc, .node-notes, .moment-venue-address, .boho-venue-addr, .gift-card-lead, .boho-gifts-lead, .rsvp-card-lead, .boho-rsvp-lead, .badge-text, .boho-reservation-status, .boho-honor-invitation-text, .boho-dresscode-note, .closing-caption, .boho-parents-lead, .faq-section details p, .table-list span, .form-hint, .editorial-public-note, .private-invitation-note) {
   font-family: var(--font-text, var(--tx-body)) !important;
-  font-size: 1rem !important;
+  font-size: 1.0625rem !important;
   font-style: normal !important;
   font-weight: 400 !important;
   line-height: 1.6 !important;
@@ -5497,7 +5497,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Destacado: fechas, código de vestimenta, nombres de padres, regalos */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.wedding-date, .editorial-wedding-date, .invitation-title, .dress-code-label, .dress-code-main-text, .boho-dresscode-subtitle, .floral-gift-title, .banking-type-label, .bank-meta-label, .parents-names, .node-title) {
   font-family: var(--font-text, var(--tx-highlight)) !important;
-  font-size: 1.2rem !important;
+  font-size: 1.3rem !important;
   font-style: normal !important;
   font-weight: 600 !important;
   line-height: 1.35 !important;
@@ -5507,7 +5507,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Citas: bienvenida y versículo */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.editorial-welcome-quote, .boho-verse-text, .boho-verse-cite, .welcome-citation, .editorial-citation) {
   font-family: var(--font-text, var(--tx-highlight)) !important;
-  font-size: 1.2rem !important;
+  font-size: 1.3rem !important;
   font-style: italic !important;
   font-weight: 400 !important;
   line-height: 1.55 !important;
@@ -5517,7 +5517,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Etiquetas: textos cortos en mayúsculas sobre cada bloque */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.eyebrow:not(.cover-eyebrow-higher), .editorial-eyebrow, .invitation-gallery-eyebrow, .moment-tag, .gift-pill-tag, .boho-gift-tag, .closing-eyebrow, .boho-farewell-eyebrow, .parents-role, .boho-nosotros-label, .boho-we-marry-text, .palette-label, .palette-title-lead, .boho-countdown-title, .dress-code-label-tag) {
   font-family: var(--font-text, var(--tx-label)) !important;
-  font-size: 0.75rem !important;
+  font-size: 0.8125rem !important;
   font-style: normal !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
@@ -5527,13 +5527,13 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Horas */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.moment-time, .timeline-time, .step-time, .node-time, .boho-venue-time, .schedule-list strong) {
   font-family: var(--font-text, var(--tx-label)) !important;
-  font-size: 0.875rem !important;
+  font-size: 0.9375rem !important;
   font-style: normal !important;
   font-weight: 600 !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
 }
-:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .invitation-gallery-item figcaption { font-family: var(--font-text, var(--tx-body)) !important; font-size: 0.875rem !important; }
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .invitation-gallery-item figcaption { font-family: var(--font-text, var(--tx-body)) !important; font-size: 0.9375rem !important; }
 
 /* Boho: separadores florales horizontales un poco más largos en pantallas grandes */
 @media (min-width: 720px) {
@@ -5574,3 +5574,26 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 .confirmation-download { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .confirmation-download .access-pass-prominent-btn { gap: 10px; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: none; }
 .confirmation-download-hint { margin: 0; color: #6b7672; font-family: 'Montserrat', Arial, sans-serif; font-size: 0.78rem; text-align: center; }
+
+/* ==========================================================================
+   BOHO + PORTADA: títulos de sección y textos de la carta más legibles
+   ========================================================================== */
+.boho-rustic-theme :is(.boho-itinerary-heading, .boho-gifts-heading, .boho-rsvp-heading, .boho-dresscode-heading) {
+  font-family: var(--font-titles, 'Montserrat', Arial, sans-serif) !important;
+  font-size: clamp(1.05rem, 3.6vw, 1.2rem) !important;
+  letter-spacing: 0.2em !important;
+}
+.boho-rustic-theme .boho-venue-title {
+  font-family: var(--font-titles, 'Montserrat', Arial, sans-serif) !important;
+  font-size: 1.15rem !important;
+}
+.cover-date { font-size: clamp(0.95rem, 3.4vw, 1.05rem) !important; }
+.cover-reservation { font-size: clamp(0.88rem, 3vw, 0.95rem) !important; }
+.boho-submit-btn, .confirmation-download .access-pass-prominent-btn { font-size: 1rem !important; }
+.gallery-carousel-count, .confirmation-download-hint { font-size: 0.875rem; }
+.envelope-open-label { font-size: 0.8125rem !important; }
+.boho-countdown-labels { font-size: 0.875rem !important; }
+.boho-rustic-theme .date-month-title { font-size: 0.875rem !important; }
+.boho-rustic-theme :is(.date-weekday, .date-year) { font-size: 0.9375rem !important; }
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .gallery-carousel-slide figcaption { font-size: 0.9375rem !important; }
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) a.is-link { font-size: 0.875rem !important; }
