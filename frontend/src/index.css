@@ -1,5 +1,5 @@
 @import url('https://fonts.cdnfonts.com/css/boheme-floral');
-@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Montserrat:wght@300;400;500;600;700&display=swap');
 
 :root {
   font-family: Georgia, 'Times New Roman', serif;
@@ -5613,3 +5613,40 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
   font-size: var(--tx-size) !important;
 }
 .cover-reservation { letter-spacing: 0.03em !important; }
+
+/* ==========================================================================
+   PADRES Y PADRINOS: sin cajas, rol en cursiva destacada y un nombre por línea
+   ========================================================================== */
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .boho-parents-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .boho-parents-grid .parents-block {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .boho-parents-grid .parents-role {
+  margin: 0 0 4px !important;
+  color: var(--text-color, #2b221d) !important;
+  font-family: var(--font-text, var(--tx-highlight)) !important;
+  font-size: var(--tx-size) !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .boho-parents-grid .parents-names {
+  margin: 0 !important;
+  color: var(--text-color, #2b221d) !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+.parents-name-line { display: block; }

@@ -294,7 +294,9 @@ export function EditorialCardsTemplate({
                 <div className="parents-block">
                   <p className="parents-role">Padres de la novia</p>
                   <p className="parents-names">
-                    {[invitation.brideMotherName, invitation.brideFatherName].filter(Boolean).join(' & ')}
+                    {[invitation.brideMotherName, invitation.brideFatherName].filter(Boolean).map((name) => (
+                      <span key={name} className="parents-name-line">{name}</span>
+                    ))}
                   </p>
                 </div>
               )}
@@ -302,7 +304,9 @@ export function EditorialCardsTemplate({
                 <div className="parents-block">
                   <p className="parents-role">Padres del novio</p>
                   <p className="parents-names">
-                    {[invitation.groomMotherName, invitation.groomFatherName].filter(Boolean).join(' & ')}
+                    {[invitation.groomMotherName, invitation.groomFatherName].filter(Boolean).map((name) => (
+                      <span key={name} className="parents-name-line">{name}</span>
+                    ))}
                   </p>
                 </div>
               )}
@@ -310,7 +314,9 @@ export function EditorialCardsTemplate({
                 <div className="parents-block godparents-block">
                   <p className="parents-role">Padrinos</p>
                   <p className="parents-names">
-                    {[invitation.godmotherName, invitation.godfatherName].filter(Boolean).join(' & ')}
+                    {[invitation.godmotherName, invitation.godfatherName].filter(Boolean).map((name) => (
+                      <span key={name} className="parents-name-line">{name}</span>
+                    ))}
                   </p>
                 </div>
               )}

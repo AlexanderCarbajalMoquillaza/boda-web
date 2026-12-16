@@ -20,7 +20,7 @@ export const FONT_GROUPS = [
   {
     label: 'Clásicas con serifa (para títulos)',
     fonts: [
-      { key: 'CORMORANT_GARAMOND', label: 'Cormorant Garamond', family: "'Cormorant Garamond', Georgia, serif", google: 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400' },
+      { key: 'CORMORANT_GARAMOND', label: 'Cormorant Garamond', family: "'Cormorant Garamond', Georgia, serif", google: 'Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600;1,700' },
       { key: 'PLAYFAIR_DISPLAY', label: 'Playfair Display', family: "'Playfair Display', Georgia, serif", google: 'Playfair+Display:ital,wght@0,400;0,600;1,400' },
       { key: 'EB_GARAMOND', label: 'EB Garamond', family: "'EB Garamond', Georgia, serif", google: 'EB+Garamond:ital,wght@0,400;0,600;1,400' },
       { key: 'LORA', label: 'Lora', family: "'Lora', Georgia, serif", google: 'Lora:ital,wght@0,400;0,600;1,400' },
