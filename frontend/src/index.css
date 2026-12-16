@@ -5481,13 +5481,14 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 .boho-rustic-theme { --tx-body: Georgia, 'Times New Roman', serif; }
 .editorial-cards-theme { --tx-body: 'Montserrat', Arial, sans-serif; }
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) {
+  --tx-size: 1.125rem;
   --tx-label: 'Montserrat', Arial, sans-serif;
   --tx-highlight: 'Cormorant Garamond', Georgia, serif;
 }
 /* Texto: párrafos, direcciones, notas, avisos */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.welcome-text, .story-text, .story-lead-paragraph, .boho-story-text, .rsvp-limit, .rsvp-count, .muted-text, .schedule-list p, .timeline-event-notes, .step-desc, .node-notes, .moment-venue-address, .boho-venue-addr, .gift-card-lead, .boho-gifts-lead, .rsvp-card-lead, .boho-rsvp-lead, .badge-text, .boho-reservation-status, .boho-honor-invitation-text, .boho-dresscode-note, .closing-caption, .boho-parents-lead, .faq-section details p, .table-list span, .form-hint, .editorial-public-note, .private-invitation-note) {
   font-family: var(--font-text, var(--tx-body)) !important;
-  font-size: 1.0625rem !important;
+  font-size: var(--tx-size) !important;
   font-style: normal !important;
   font-weight: 400 !important;
   line-height: 1.6 !important;
@@ -5497,7 +5498,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Destacado: fechas, código de vestimenta, nombres de padres, regalos */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.wedding-date, .editorial-wedding-date, .invitation-title, .dress-code-label, .dress-code-main-text, .boho-dresscode-subtitle, .floral-gift-title, .banking-type-label, .bank-meta-label, .parents-names, .node-title) {
   font-family: var(--font-text, var(--tx-highlight)) !important;
-  font-size: 1.3rem !important;
+  font-size: var(--tx-size) !important;
   font-style: normal !important;
   font-weight: 600 !important;
   line-height: 1.35 !important;
@@ -5507,7 +5508,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Citas: bienvenida y versículo */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.editorial-welcome-quote, .boho-verse-text, .boho-verse-cite, .welcome-citation, .editorial-citation) {
   font-family: var(--font-text, var(--tx-highlight)) !important;
-  font-size: 1.3rem !important;
+  font-size: var(--tx-size) !important;
   font-style: italic !important;
   font-weight: 400 !important;
   line-height: 1.55 !important;
@@ -5517,23 +5518,23 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Etiquetas: textos cortos en mayúsculas sobre cada bloque */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.eyebrow:not(.cover-eyebrow-higher), .editorial-eyebrow, .invitation-gallery-eyebrow, .moment-tag, .gift-pill-tag, .boho-gift-tag, .closing-eyebrow, .boho-farewell-eyebrow, .parents-role, .boho-nosotros-label, .boho-we-marry-text, .palette-label, .palette-title-lead, .boho-countdown-title, .dress-code-label-tag) {
   font-family: var(--font-text, var(--tx-label)) !important;
-  font-size: 0.8125rem !important;
+  font-size: var(--tx-size) !important;
   font-style: normal !important;
   font-weight: 600 !important;
   line-height: 1.4 !important;
-  letter-spacing: 0.16em !important;
+  letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
 }
 /* Horas */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.moment-time, .timeline-time, .step-time, .node-time, .boho-venue-time, .schedule-list strong) {
   font-family: var(--font-text, var(--tx-label)) !important;
-  font-size: 0.9375rem !important;
+  font-size: var(--tx-size) !important;
   font-style: normal !important;
   font-weight: 600 !important;
   letter-spacing: 0.06em !important;
   text-transform: uppercase !important;
 }
-:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .invitation-gallery-item figcaption { font-family: var(--font-text, var(--tx-body)) !important; font-size: 0.9375rem !important; }
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .invitation-gallery-item figcaption { font-family: var(--font-text, var(--tx-body)) !important; font-size: var(--tx-size) !important; }
 
 /* Boho: separadores florales horizontales un poco más largos en pantallas grandes */
 @media (min-width: 720px) {
@@ -5542,7 +5543,7 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Números de cuenta: mismo estilo en todas las plantillas */
 :is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.banking-account-number, .bank-meta-value, .floral-gift-value) {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace !important;
-  font-size: 0.95rem !important;
+  font-size: var(--tx-size) !important;
   letter-spacing: 0.02em !important;
 }
 
@@ -5589,11 +5590,26 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 }
 .cover-date { font-size: clamp(0.95rem, 3.4vw, 1.05rem) !important; }
 .cover-reservation { font-size: clamp(0.88rem, 3vw, 0.95rem) !important; }
-.boho-submit-btn, .confirmation-download .access-pass-prominent-btn { font-size: 1rem !important; }
-.gallery-carousel-count, .confirmation-download-hint { font-size: 0.875rem; }
-.envelope-open-label { font-size: 0.8125rem !important; }
-.boho-countdown-labels { font-size: 0.875rem !important; }
-.boho-rustic-theme .date-month-title { font-size: 0.875rem !important; }
-.boho-rustic-theme :is(.date-weekday, .date-year) { font-size: 0.9375rem !important; }
-:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) .gallery-carousel-slide figcaption { font-size: 0.9375rem !important; }
-:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) a.is-link { font-size: 0.875rem !important; }
+/* ==========================================================================
+   TAMAÑO ÚNICO para todo texto que no es título ni subtítulo (18px)
+   ========================================================================== */
+:root { --tx-size: 1.125rem; }
+.cover-date, .cover-reservation, .envelope-open-label,
+.boho-submit-btn, .confirmation-download .access-pass-prominent-btn,
+.gallery-carousel-count, .confirmation-download-hint,
+.boho-countdown-labels, .boho-countdown-labels span,
+.boho-rustic-theme :is(.date-month-title, .date-weekday, .date-year),
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(.gallery-carousel-slide figcaption, a.is-link, a.is-link span) {
+  font-size: var(--tx-size) !important;
+}
+.cover-reservation, .envelope-open-label, .boho-countdown-labels, .boho-rustic-theme :is(.date-month-title, .date-weekday, .date-year) { letter-spacing: 0.08em !important; }
+
+/* Al abrir la carta, el aviso de debajo desaparece por completo (no queda asomando tras el sobre) */
+.envelope-open-label { transition: opacity 0.25s ease, visibility 0.25s ease; }
+.envelope-visual.is-opening .envelope-open-label { opacity: 0 !important; visibility: hidden !important; }
+/* Botones, formularios y etiqueta superior de la portada: mismo tamaño */
+.cover-eyebrow-higher, .editorial-cover-button, .editorial-cover-button span,
+:is(.floral-romance-template, .editorial-cards-theme, .boho-rustic-theme) :is(button, a[class*="btn"], label, label span, input, select, textarea) {
+  font-size: var(--tx-size) !important;
+}
+.cover-reservation { letter-spacing: 0.03em !important; }
