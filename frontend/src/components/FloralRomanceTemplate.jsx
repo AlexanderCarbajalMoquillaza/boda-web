@@ -1,5 +1,6 @@
 import React from 'react'
 import { getImageUrl } from '../services/api'
+import { ConfirmationDownloadButton } from './ConfirmationDownloadButton'
 import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
@@ -468,15 +469,7 @@ export function FloralRomanceTemplate({
 
               {/* Botón de Pase de Acceso elegante y destacado */}
               {confirmationSaved && (
-                <div className="access-pass-cta-wrap" style={{ marginTop: '20px' }}>
-                  <button
-                    type="button"
-                    className="access-pass-prominent-btn"
-                    onClick={() => window.print()}
-                  >
-                    DESCARGAR PASE DE ACCESO (PDF)
-                  </button>
-                </div>
+                <ConfirmationDownloadButton fileName={`Confirmación - ${invitation.partnerOneName} y ${invitation.partnerTwoName}${rsvp?.contactName ? ` - ${rsvp.contactName}` : ''}`} />
               )}
             </form>
           </section>
