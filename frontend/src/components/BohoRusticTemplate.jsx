@@ -1,5 +1,6 @@
 import React from 'react'
 import { getImageUrl } from '../services/api'
+import { ConfirmationDownloadButton } from './ConfirmationDownloadButton'
 import { InvitationGallery } from './InvitationGallery'
 import { WeddingMusicPlayer } from './WeddingMusicPlayer'
 import { ActivityIcon } from './ActivityIcon'
@@ -259,13 +260,11 @@ export function BohoRusticTemplate({
           <section className="boho-couple-hero-section">
             <p className="boho-nosotros-label">Nosotros</p>
             <div className="boho-names-flow-wrap">
-              <img src={seaGlassDividerCluster} alt="" className="boho-names-side-cluster cluster-left" aria-hidden="true" />
               <h1 className="boho-script-couple">
                 <span className="script-partner">{invitation.partnerOneName}</span>
                 <span className="script-amp">&amp;</span>
                 <span className="script-partner">{invitation.partnerTwoName}</span>
               </h1>
-              <img src={seaGlassDividerCluster} alt="" className="boho-names-side-cluster cluster-right" aria-hidden="true" />
             </div>
             <p className="boho-honor-invitation-text">
               Tenemos el honor de invitarte a celebrar nuestra unión en matrimonio
@@ -568,15 +567,7 @@ export function BohoRusticTemplate({
                 </button>
 
                 {confirmationSaved && (
-                  <div className="access-pass-cta-wrap" style={{ marginTop: '20px' }}>
-                    <button
-                      type="button"
-                      className="access-pass-prominent-btn"
-                      onClick={() => window.print()}
-                    >
-                      DESCARGAR PASE DE ACCESO (PDF)
-                    </button>
-                  </div>
+                  <ConfirmationDownloadButton fileName={`Confirmación - ${invitation.partnerOneName} y ${invitation.partnerTwoName}${rsvp?.contactName ? ` - ${rsvp.contactName}` : ''}`} />
                 )}
               </form>
             ) : (
