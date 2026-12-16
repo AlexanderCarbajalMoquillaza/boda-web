@@ -278,8 +278,8 @@ function PersonalizedInvitationPage() {
         <FloralRomanceTemplate {...templateProps} />
       )}
 
-      {/* SECCIÓN OFICIAL DE PASE DE ACCESO PARA IMPRESIÓN Y DESCARGA PDF */}
-      <section className="print-access-pass" aria-label="Pase Oficial de Acceso">
+      {/* DETALLE DE LA CONFIRMACIÓN PARA IMPRIMIR O GUARDAR EN PDF */}
+      <section className="print-access-pass" aria-label="Detalle de tu confirmación">
         <div className="pass-card-sheet">
           <div className="pass-card-corner tl" />
           <div className="pass-card-corner tr" />
@@ -287,7 +287,7 @@ function PersonalizedInvitationPage() {
           <div className="pass-card-corner br" />
 
           <div className="pass-card-header">
-            <span className="pass-badge-pill">PASE DE ACCESO</span>
+            <span className="pass-badge-pill">DETALLE DE TU CONFIRMACIÓN</span>
             <p className="pass-card-nuestra-boda">NUESTRA BODA</p>
             <h1 className="pass-card-couple">
               {invitation.partnerOneName} &amp; {invitation.partnerTwoName}
@@ -346,7 +346,7 @@ function PersonalizedInvitationPage() {
 
           <div className="pass-card-footer">
             <p className="pass-instruction">
-              Presenta este pase digital o impreso al ingresar al evento. ¡Gracias por acompañarnos!
+              Presenta esta confirmación, en tu celular o impresa, al llegar a la celebración. ¡Gracias por acompañarnos!
             </p>
             <div className="pass-validation-barcode">
               <span className="barcode-line" />
