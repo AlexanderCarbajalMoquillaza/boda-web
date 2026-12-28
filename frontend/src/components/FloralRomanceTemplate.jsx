@@ -29,8 +29,6 @@ export function FloralRomanceTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -93,7 +91,6 @@ export function FloralRomanceTemplate({
           <img className="cover-floral-image cover-floral-tr" src={seaGlassTopRight} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-bl" src={seaGlassBottomLeft} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-br" src={seaGlassBottomRight} alt="" aria-hidden="true" />
-          <img className="cover-floral-image cover-floral-bottom" src={seaGlassBouquet} alt="" aria-hidden="true" />
 
           <div className="invitation-cover-content">
             <p className="eyebrow cover-eyebrow-higher">Nuestra boda</p>
@@ -454,10 +451,6 @@ export function FloralRomanceTemplate({
                 </fieldset>
               ))}
               <p className="rsvp-count">Confirmados: {confirmedCount} de {rsvp.maxGuestsAllowed}</p>
-              <label>
-                Mensaje para los novios
-                <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Opcional" rows="3" />
-              </label>
               <FormFeedback type="error" message={error} />
               <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
               <button className="editorial-submit-btn floral-submit-btn" type="submit" disabled={saving}>

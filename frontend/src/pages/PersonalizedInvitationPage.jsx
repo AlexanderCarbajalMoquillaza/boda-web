@@ -4,7 +4,7 @@ import { getInvitationBySlug, getPublicAudio, getPublicPhotos, getRsvpByToken, s
 import { FloralRomanceTemplate } from '../components/FloralRomanceTemplate'
 import { EditorialCardsTemplate } from '../components/EditorialCardsTemplate'
 import { EditorialFloralComboTemplate } from '../components/EditorialFloralComboTemplate'
-import { invitationFontProps, useGoogleFonts } from '../utils/invitationFonts'
+import { invitationFontProps, useFitNames, useGoogleFonts } from '../utils/invitationFonts'
 import { BohoRusticTemplate } from '../components/BohoRusticTemplate'
 
 function formatDate(date) {
@@ -37,7 +37,6 @@ function PersonalizedInvitationPage() {
   const [isOpening, setIsOpening] = useState(false)
   const [guests, setGuests] = useState([])
   const [attendeesCount, setAttendeesCount] = useState('')
-  const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -150,7 +149,7 @@ function PersonalizedInvitationPage() {
 
     try {
       setSaving(true)
-      await submitRsvp(slug, token, { guests, message })
+      await submitRsvp(slug, token, { guests })
       setSuccess('Tu confirmación fue registrada correctamente.')
       setConfirmationSaved(true)
     } catch (requestError) {
@@ -188,11 +187,15 @@ function PersonalizedInvitationPage() {
         // Reproducción de audio en dispositivos móviles sujeta a interacción del usuario
       }
     }
-    window.setTimeout(() => setIsOpened(true), 2800)
+    window.setTimeout(() => {
+      window.scrollTo(0, 0)
+      setIsOpened(true)
+    }, 2800)
   }
 
   useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])
   const fontProps = invitationFontProps(invitation)
+  useFitNames(invitation, rsvp, loading, isOpened)
 
   if (loading) return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando tu invitación…</main>
   if (error && !rsvp) {
@@ -221,8 +224,6 @@ function PersonalizedInvitationPage() {
     guests,
     attendeesCount,
     confirmedCount,
-    message,
-    setMessage,
     saving,
     error,
     success,

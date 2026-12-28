@@ -26,8 +26,6 @@ export function EditorialCardsTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -119,12 +117,6 @@ export function EditorialCardsTemplate({
             src={seaGlassBottomRight}
             alt=""
             className="editorial-corner-floral corner-br"
-            aria-hidden="true"
-          />
-          <img
-            src={seaGlassBouquet}
-            alt=""
-            className="cover-floral-image cover-floral-bottom"
             aria-hidden="true"
           />
 
@@ -561,17 +553,6 @@ export function EditorialCardsTemplate({
                   </label>
                 </div>
               ))}
-
-              <label className="editorial-form-label">
-                Déjanos tus buenos deseos
-                <textarea
-                  className="editorial-textarea"
-                  value={message}
-                  onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Escribe aquí un mensaje especial para nosotros..."
-                  rows="3"
-                />
-              </label>
 
               <FormFeedback type="error" message={error} />
               <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />

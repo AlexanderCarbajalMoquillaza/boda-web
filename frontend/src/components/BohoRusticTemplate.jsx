@@ -29,8 +29,6 @@ export function BohoRusticTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -108,7 +106,6 @@ export function BohoRusticTemplate({
           <img className="cover-floral-image cover-floral-tr" src={seaGlassTopRight} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-bl" src={seaGlassBottomLeft} alt="" aria-hidden="true" />
           <img className="cover-floral-image cover-floral-br" src={seaGlassBottomRight} alt="" aria-hidden="true" />
-          <img className="cover-floral-image cover-floral-bottom" src={seaGlassBouquet} alt="" aria-hidden="true" />
 
           <div className="invitation-cover-content">
             <p className="eyebrow eyebrow-enhanced cover-eyebrow-higher">Nuestra Boda</p>
@@ -545,16 +542,6 @@ export function BohoRusticTemplate({
                     </label>
                   </div>
                 ))}
-
-                <label className="boho-form-field">
-                  <span>Mensaje para los novios</span>
-                  <textarea
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Dedícanos unas palabras especiales..."
-                    rows="3"
-                  />
-                </label>
 
                 <FormFeedback type="error" message={error} />
                 <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
