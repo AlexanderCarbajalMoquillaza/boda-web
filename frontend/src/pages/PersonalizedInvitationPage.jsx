@@ -37,7 +37,6 @@ function PersonalizedInvitationPage() {
   const [isOpening, setIsOpening] = useState(false)
   const [guests, setGuests] = useState([])
   const [attendeesCount, setAttendeesCount] = useState('')
-  const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -150,7 +149,7 @@ function PersonalizedInvitationPage() {
 
     try {
       setSaving(true)
-      await submitRsvp(slug, token, { guests, message })
+      await submitRsvp(slug, token, { guests })
       setSuccess('Tu confirmación fue registrada correctamente.')
       setConfirmationSaved(true)
     } catch (requestError) {
@@ -225,8 +224,6 @@ function PersonalizedInvitationPage() {
     guests,
     attendeesCount,
     confirmedCount,
-    message,
-    setMessage,
     saving,
     error,
     success,

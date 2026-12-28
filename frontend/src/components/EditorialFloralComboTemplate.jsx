@@ -29,8 +29,6 @@ export function EditorialFloralComboTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -536,16 +534,6 @@ export function EditorialFloralComboTemplate({
                   </label>
                 </div>
               ))}
-
-              <label className="editorial-form-field">
-                <span>Mensaje para los novios</span>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Escríbenos una bendición o dedicatoria..."
-                  rows="3"
-                />
-              </label>
 
               <FormFeedback type="error" message={error} />
               <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
