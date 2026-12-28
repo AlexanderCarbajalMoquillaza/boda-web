@@ -121,14 +121,7 @@ export function BohoRusticTemplate({
 
             <p className="cover-date">{formatDate(invitation.weddingDate)}</p>
 
-            <AnimatedWeddingEnvelope
-              isOpening={isOpening}
-              onOpen={openInvitation}
-              partnerOneName={invitation.partnerOneName}
-              partnerTwoName={invitation.partnerTwoName}
-              weddingDate={invitation.weddingDate}
-              formatDate={formatDate}
-            />
+            <AnimatedWeddingEnvelope isOpening={isOpening} onOpen={openInvitation} />
 
             {rsvp && (
               <div className="cover-guest-family-lower">
