@@ -4,7 +4,7 @@ import { getInvitationBySlug, getPublicAudio, getPublicPhotos, getRsvpByToken, s
 import { FloralRomanceTemplate } from '../components/FloralRomanceTemplate'
 import { EditorialCardsTemplate } from '../components/EditorialCardsTemplate'
 import { EditorialFloralComboTemplate } from '../components/EditorialFloralComboTemplate'
-import { invitationFontProps, useGoogleFonts } from '../utils/invitationFonts'
+import { invitationFontProps, useFitNames, useGoogleFonts } from '../utils/invitationFonts'
 import { BohoRusticTemplate } from '../components/BohoRusticTemplate'
 
 function formatDate(date) {
@@ -196,6 +196,7 @@ function PersonalizedInvitationPage() {
 
   useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])
   const fontProps = invitationFontProps(invitation)
+  useFitNames(invitation, rsvp, loading, isOpened)
 
   if (loading) return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando tu invitación…</main>
   if (error && !rsvp) {
