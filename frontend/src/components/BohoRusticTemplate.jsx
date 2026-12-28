@@ -49,7 +49,6 @@ export function BohoRusticTemplate({
   visibleAddress,
   _mapQuery,
   mapExternalUrl,
-  envelopeMonogram,
   updateGuest,
   changeAttendeesCount,
   openMap,
@@ -128,7 +127,6 @@ export function BohoRusticTemplate({
               partnerOneName={invitation.partnerOneName}
               partnerTwoName={invitation.partnerTwoName}
               weddingDate={invitation.weddingDate}
-              envelopeMonogram={envelopeMonogram}
               formatDate={formatDate}
             />
 

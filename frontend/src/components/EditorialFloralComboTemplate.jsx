@@ -50,7 +50,6 @@ export function EditorialFloralComboTemplate({
   visibleAddress,
   _mapQuery,
   mapExternalUrl,
-  envelopeMonogram,
   updateGuest,
   changeAttendeesCount,
   openMap,
@@ -144,14 +143,13 @@ export function EditorialFloralComboTemplate({
 
             <p className="cover-date">{formatDate(invitation.weddingDate)}</p>
 
-            {/* Sobre interactivo con monograma */}
+            {/* Sobre interactivo */}
             <AnimatedWeddingEnvelope
               isOpening={isOpening}
               onOpen={openInvitation}
               partnerOneName={invitation.partnerOneName}
               partnerTwoName={invitation.partnerTwoName}
               weddingDate={invitation.weddingDate}
-              envelopeMonogram={envelopeMonogram}
               formatDate={formatDate}
             />
 

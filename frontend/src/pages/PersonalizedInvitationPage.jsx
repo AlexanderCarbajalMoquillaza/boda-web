@@ -90,7 +90,6 @@ function PersonalizedInvitationPage() {
   const visibleAddress = /^https?:\/\//i.test(rawAddress) ? '' : rawAddress
   const mapQuery = visibleAddress || invitation?.venueName
   const mapExternalUrl = invitation?.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery || '')}`
-  const envelopeMonogram = [invitation?.partnerOneName?.trim()?.[0], invitation?.partnerTwoName?.trim()?.[0]].filter(Boolean).join(' & ')
 
   useEffect(() => {
     if (heroPhotos.length < 2) return undefined
@@ -243,7 +242,6 @@ function PersonalizedInvitationPage() {
     visibleAddress,
     mapQuery,
     mapExternalUrl,
-    envelopeMonogram,
     updateGuest,
     changeAttendeesCount,
     openMap,
