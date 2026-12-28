@@ -38,6 +38,11 @@ export const FONT_GROUPS = [
   },
 ]
 
+/** Interlineado de los nombres: las caligráficas (primer grupo) necesitan más para que sus trazos no se crucen. */
+const SCRIPT_FONT_KEYS = new Set(FONT_GROUPS[0].fonts.map((font) => font.key))
+const SCRIPT_LEADING = 1.5
+const PLAIN_LEADING = 1.3
+
 const FONT_BY_KEY = Object.fromEntries(FONT_GROUPS.flatMap((group) => group.fonts).map((font) => [font.key, font]))
 
 export function findFont(key) {
@@ -63,6 +68,8 @@ export function invitationFontProps(invitation) {
       classes.push(zone.className)
     }
   })
+  const namesFont = findFont(invitation?.fontNames)
+  if (namesFont) style['--names-leading'] = SCRIPT_FONT_KEYS.has(namesFont.key) ? SCRIPT_LEADING : PLAIN_LEADING
   return { style, className: classes.join(' ') }
 }
 
