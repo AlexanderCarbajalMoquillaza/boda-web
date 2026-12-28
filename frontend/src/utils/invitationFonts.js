@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 
 /**
  * Catálogo de fuentes que los novios pueden elegir. La clave es lo que se guarda en la boda;
@@ -102,6 +102,50 @@ export function useGoogleFonts(fontKeys) {
     document.head.appendChild(link)
     return undefined
   }, [href])
+}
+
+const FIT_NAMES = '.cover-couple, .editorial-cover-names, .editorial-couple-title, .boho-script-couple, .invitation-hero h1'
+const FIT_GUEST = '.cover-family, .cover-guest-title'
+
+/** Factor (máximo 1) para que la palabra más larga del elemento quepa en el ancho de su contenedor. */
+function fitFactor(element) {
+  element.style.removeProperty('--fit')
+  const parentStyle = getComputedStyle(element.parentElement)
+  const available = element.parentElement.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight)
+  element.style.width = 'min-content'
+  element.style.maxWidth = 'none'
+  const needed = element.offsetWidth
+  element.style.removeProperty('width')
+  element.style.removeProperty('max-width')
+  return available > 0 && needed > available ? available / needed * 0.98 : 1
+}
+
+/** Reduce los nombres (variable --fit) solo si no caben; el invitado se reduce al menos igual para no superar a los novios. */
+function fitNames() {
+  let coverFit = 1
+  document.querySelectorAll(FIT_NAMES).forEach((element) => {
+    const fit = fitFactor(element)
+    if (element.matches('.cover-couple, .editorial-cover-names')) coverFit = fit
+    if (fit < 1) element.style.setProperty('--fit', fit.toFixed(3))
+  })
+  document.querySelectorAll(FIT_GUEST).forEach((element) => {
+    const fit = Math.min(fitFactor(element), coverFit)
+    if (fit < 1) element.style.setProperty('--fit', fit.toFixed(3))
+  })
+}
+
+/** Ajusta los nombres al mostrarse, al cargar las fuentes y al cambiar el ancho de la pantalla. */
+export function useFitNames(...deps) {
+  useLayoutEffect(() => {
+    fitNames()
+    document.fonts?.addEventListener('loadingdone', fitNames)
+    window.addEventListener('resize', fitNames)
+    return () => {
+      document.fonts?.removeEventListener('loadingdone', fitNames)
+      window.removeEventListener('resize', fitNames)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps)
 }
 
 export const ALL_FONT_KEYS = Object.keys(FONT_BY_KEY)

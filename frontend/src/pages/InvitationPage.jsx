@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { invitationFontProps, useGoogleFonts } from '../utils/invitationFonts'
+import { invitationFontProps, useFitNames, useGoogleFonts } from '../utils/invitationFonts'
 import { getImageUrl, getInvitationBySlug, getPublicAudio } from '../services/api'
 
 function formatDate(date) {
@@ -47,6 +47,7 @@ function InvitationPage() {
 
   useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])
   const fontProps = invitationFontProps(invitation)
+  useFitNames(invitation, loading)
 
   if (loading) {
     return <main className="status-screen" role="status" aria-live="polite"><span className="status-spinner" aria-hidden="true" />Cargando invitación…</main>
