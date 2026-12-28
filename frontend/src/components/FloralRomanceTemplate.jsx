@@ -29,8 +29,6 @@ export function FloralRomanceTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -453,10 +451,6 @@ export function FloralRomanceTemplate({
                 </fieldset>
               ))}
               <p className="rsvp-count">Confirmados: {confirmedCount} de {rsvp.maxGuestsAllowed}</p>
-              <label>
-                Mensaje para los novios
-                <textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Opcional" rows="3" />
-              </label>
               <FormFeedback type="error" message={error} />
               <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
               <button className="editorial-submit-btn floral-submit-btn" type="submit" disabled={saving}>

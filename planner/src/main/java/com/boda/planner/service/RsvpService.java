@@ -77,7 +77,8 @@ public class RsvpService {
                 .map(guestRepository::save)
                 .toList();
 
-        guestGroup.setMessage(request.getMessage());
+        // El formulario ya no pide mensaje: se conserva el que se haya guardado antes
+        if (request.getMessage() != null) guestGroup.setMessage(request.getMessage());
         guestGroup.setStatus(calculateGroupStatus(savedGuests));
         guestGroupRepository.save(guestGroup);
 

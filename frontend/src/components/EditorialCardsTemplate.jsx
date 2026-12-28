@@ -26,8 +26,6 @@ export function EditorialCardsTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -555,17 +553,6 @@ export function EditorialCardsTemplate({
                   </label>
                 </div>
               ))}
-
-              <label className="editorial-form-label">
-                Déjanos tus buenos deseos
-                <textarea
-                  className="editorial-textarea"
-                  value={message}
-                  onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Escribe aquí un mensaje especial para nosotros..."
-                  rows="3"
-                />
-              </label>
 
               <FormFeedback type="error" message={error} />
               <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />

@@ -29,8 +29,6 @@ export function BohoRusticTemplate({
   guests,
   attendeesCount,
   confirmedCount,
-  message,
-  setMessage,
   saving,
   error,
   success,
@@ -544,16 +542,6 @@ export function BohoRusticTemplate({
                     </label>
                   </div>
                 ))}
-
-                <label className="boho-form-field">
-                  <span>Mensaje para los novios</span>
-                  <textarea
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Dedícanos unas palabras especiales..."
-                    rows="3"
-                  />
-                </label>
 
                 <FormFeedback type="error" message={error} />
                 <FormFeedback type="success" message={success} title="¡Confirmación recibida!" />
