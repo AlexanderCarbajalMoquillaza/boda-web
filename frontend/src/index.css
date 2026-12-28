@@ -5648,3 +5648,27 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
   background-repeat: no-repeat;
   background-position: right 18px center;
 }
+
+/* ==========================================================================
+   NOMBRES DE LOS NOVIOS: que las líneas nunca se toquen
+   Las letras caligráficas tienen trazos muy altos y muy bajos y necesitan más
+   interlineado que las rectas. --names-leading lo ajusta invitationFonts.js
+   según la fuente elegida; sin elección se usa el valor caligráfico.
+   ========================================================================== */
+.cover-couple,
+.editorial-cards-theme .editorial-couple-title,
+.boho-script-couple,
+.wishes-couple-signature,
+.invitation-hero h1,
+.pass-card-couple { line-height: var(--names-leading, 1.5); }
+.cover-couple { margin-top: 0; }
+/* Aquí el "&" va en su propia línea y ya separa los nombres: basta un poco menos */
+.editorial-script-name { line-height: calc(var(--names-leading, 1.5) - 0.12); }
+.editorial-script-amp { margin: 0; line-height: 1.1; }
+.script-amp { line-height: 1.1; }
+
+/* Portada: nombre del invitado y "Hemos reservado X pases para ti" con más aire */
+.cover-family, .cover-guest-title { margin-bottom: 0; line-height: 1.4; }
+.cover-reservation, .cover-guest-passes { margin-top: 10px; text-wrap: balance; }
+.cover-guest-passes { font-size: var(--tx-size); line-height: 1.4; }
+.editorial-cover-guest-badge { border-radius: 32px; }
