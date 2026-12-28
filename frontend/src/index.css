@@ -5347,14 +5347,14 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
    FLORES DE LA PORTADA MÁS GRANDES (todas las plantillas, pedido de los novios)
    ========================================================================== */
 :is(.cover-floral-image, .editorial-corner-floral):is(.cover-floral-tl, .cover-floral-tr, .corner-tl, .corner-tr) {
-  width: clamp(190px, 50vw, 300px) !important;
+  width: var(--flor-sup) !important;
   height: auto !important;
-  max-height: clamp(190px, 50vw, 300px) !important;
+  max-height: var(--flor-sup) !important;
 }
 :is(.cover-floral-image, .editorial-corner-floral):is(.cover-floral-bl, .cover-floral-br, .corner-bl, .corner-br) {
-  width: clamp(170px, 45vw, 270px) !important;
+  width: var(--flor-inf) !important;
   height: auto !important;
-  max-height: clamp(170px, 45vw, 270px) !important;
+  max-height: var(--flor-inf) !important;
 }
 
 /* Boho: fotos de Historia y Sesión preboda con el mismo borde en zigzag (papel rasgado) */
@@ -5604,8 +5604,11 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
    Los valores por defecto corresponden a la letra original de cada plantilla.
    ========================================================================== */
 .personalized-page, .invitation-page {
-  --names-base: clamp(3rem, 14.5vw, 4.6rem);
+  --names-base: clamp(2.7rem, 13.8vw, 4.6rem);
   --guest-base: clamp(2.2rem, 9.6vw, 3rem);
+  /* Ancho de las flores de las esquinas; de aquí sale el espacio libre para el texto */
+  --flor-sup: clamp(140px, 47vw, 300px);
+  --flor-inf: clamp(130px, 43vw, 270px);
 }
 /* Alex Brush (Editorial Cards y nombres dentro de la invitación editorial) */
 .editorial-script-name, .editorial-cards-theme .editorial-couple-title, .theme-editorial-cards .editorial-couple-title {
@@ -5641,13 +5644,24 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
 /* Computadora: los nombres caben en una sola línea y la portada entra completa */
 @media (min-width: 701px) {
   .invitation-cover-content { width: min(100%, 820px); padding-block: 16px 32px; }
-  .invitation-cover-content .cover-couple { max-width: 100%; margin-bottom: 14px; }
+  .invitation-cover-content .cover-couple { margin-bottom: 14px; }
   .invitation-cover-content .envelope-visual { margin-top: 32px; }
   .combo-cover-content .editorial-cover-guest-badge { width: fit-content; margin-inline: auto; padding-inline: 36px; }
 }
+/* Tablet y ventana angosta: el texto solo usa el espacio libre entre las flores
+   (las ramas ocupan 0.42 del ancho de cada flor); si no cabe, pasa a otra línea */
+@media (min-width: 501px) {
+  .invitation-cover-content .cover-couple, .editorial-cover-names { max-width: calc(100vw - 0.84 * var(--flor-sup)); margin-inline: auto; }
+  .cover-family { max-width: calc(100vw - 0.84 * var(--flor-inf)); margin-inline: auto; }
+}
+.cover-reservation { max-width: calc(100vw - 0.84 * var(--flor-inf)); margin-inline: auto; }
+/* Mientras las flores casi se juntan al centro, el texto queda debajo de las de arriba y encima de las de abajo */
+@media (max-width: 860px) {
+  .invitation-cover-content, .editorial-cover-center { padding-block: calc(0.36 * var(--flor-sup)) calc(0.36 * var(--flor-inf)); }
+}
 /* Celular: el texto empieza debajo de las flores de arriba; si no cabe, la portada crece y se desliza */
 @media (max-width: 700px) {
-  .invitation-cover-content, .editorial-cover-center { padding: 64px 4px 60px; }
+  .invitation-cover-content, .editorial-cover-center { padding-inline: 4px; }
   .cover-couple { margin-bottom: 14px !important; }
   .envelope-visual { margin-top: 24px !important; }
   .editorial-hearts-icon { margin: 0 0 20px; }

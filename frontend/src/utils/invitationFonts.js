@@ -111,7 +111,9 @@ const FIT_GUEST = '.cover-family, .cover-guest-title'
 function fitFactor(element) {
   element.style.removeProperty('--fit')
   const parentStyle = getComputedStyle(element.parentElement)
-  const available = element.parentElement.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight)
+  const parentWidth = element.parentElement.clientWidth - parseFloat(parentStyle.paddingLeft) - parseFloat(parentStyle.paddingRight)
+  const maxWidth = getComputedStyle(element).maxWidth
+  const available = maxWidth.endsWith('px') ? Math.min(parentWidth, parseFloat(maxWidth)) : parentWidth
   element.style.width = 'min-content'
   element.style.maxWidth = 'none'
   const needed = element.offsetWidth
