@@ -144,14 +144,7 @@ export function EditorialFloralComboTemplate({
             <p className="cover-date">{formatDate(invitation.weddingDate)}</p>
 
             {/* Sobre interactivo */}
-            <AnimatedWeddingEnvelope
-              isOpening={isOpening}
-              onOpen={openInvitation}
-              partnerOneName={invitation.partnerOneName}
-              partnerTwoName={invitation.partnerTwoName}
-              weddingDate={invitation.weddingDate}
-              formatDate={formatDate}
-            />
+            <AnimatedWeddingEnvelope isOpening={isOpening} onOpen={openInvitation} />
 
             {/* Nombre de la familia invitada posicionado un poco más abajo */}
             {rsvp && (

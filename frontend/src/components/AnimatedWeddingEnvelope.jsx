@@ -2,16 +2,7 @@ import React from 'react'
 
 const luxurySealImg = '/illustrations/luxury-seal-clean.png'
 
-export function AnimatedWeddingEnvelope({
-  isOpening,
-  onOpen,
-  partnerOneName,
-  partnerTwoName,
-  weddingDate,
-  formatDate,
-}) {
-  const formattedDate = weddingDate && formatDate ? formatDate(weddingDate) : '24 de Julio de 2027'
-
+export function AnimatedWeddingEnvelope({ isOpening, onOpen }) {
   return (
     <button
       className={`envelope-visual ${isOpening ? 'is-opening' : ''}`}
@@ -26,18 +17,12 @@ export function AnimatedWeddingEnvelope({
           <span className="envelope-lining" />
         </span>
 
-        {/* Layer 2: Tarjeta interior de papelería nupcial (Z: 2px) */}
+        {/* Layer 2: Tarjeta interior (Z: 2px). Sin nombres ni fecha: la portada ya los muestra */}
         <span className="envelope-inner-card">
           <span className="envelope-inner-card-border" aria-hidden="true" />
           <span className="envelope-card-content">
             <span className="envelope-card-crest" aria-hidden="true">❦</span>
-            <span className="envelope-card-header">NUESTRA BODA</span>
-            <span className="envelope-card-couple">
-              <span className="envelope-card-name">{partnerOneName}</span>
-              <span className="envelope-card-amp">&amp;</span>
-              <span className="envelope-card-name">{partnerTwoName}</span>
-            </span>
-            <span className="envelope-card-date">{formattedDate}</span>
+            <span className="envelope-card-message">Te invitamos a celebrar<br />con nosotros</span>
           </span>
         </span>
 
