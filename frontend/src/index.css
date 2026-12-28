@@ -5650,3 +5650,37 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
   line-height: 1.4 !important;
 }
 .parents-name-line { display: block; }
+
+/* Formulario RSVP: mismo aire en todas las plantillas (la etiqueta queda más cerca de su campo que del campo anterior) */
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-form, .editorial-rsvp-form, .boho-rsvp-form) {
+  gap: 28px;
+  margin-top: 32px;
+}
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-form, .editorial-rsvp-form, .boho-rsvp-form) label {
+  gap: 12px;
+  line-height: 1.45;
+}
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-form, .editorial-rsvp-form, .boho-rsvp-form) :is(input, select, textarea) {
+  min-height: 54px;
+  padding-block: 14px;
+  padding-left: 18px;
+  line-height: 1.45;
+}
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-form, .editorial-rsvp-form, .boho-rsvp-form) textarea { min-height: 132px; }
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.reservation-badge, .boho-reservation-status) { padding: 18px 20px; line-height: 1.5; }
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-form .guest-card, .editorial-guest-fieldset) { padding: 20px 18px; }
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-card-lead, .boho-rsvp-lead, .rsvp-limit) { margin-top: 12px; margin-bottom: 0; line-height: 1.6; }
+.theme-floral-romance .rsvp-form :is(.form-hint, .rsvp-count) { margin: 0; }
+.theme-boho-rustic .boho-rsvp-section { padding-block: 40px; }
+.theme-boho-rustic .boho-rsvp-icon { margin-bottom: 16px; }
+/* Reparte las líneas para que no quede un número o palabra suelta */
+:is(.theme-floral-romance, .theme-editorial-cards, .theme-boho-rustic) :is(.rsvp-form label, .editorial-rsvp-form label, .boho-rsvp-form label, .boho-reservation-status, .form-hint) { text-wrap: balance; }
+/* Flecha del selector separada del borde, igual que en las plantillas editoriales */
+:is(.theme-floral-romance .rsvp-form, .theme-boho-rustic .boho-rsvp-form) select {
+  padding-right: 44px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b716e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+}
