@@ -216,45 +216,14 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   margin-bottom: 2px;
 }
 
-.envelope-card-header {
-  margin: 0 0 2px;
-  color: #6f9b91;
-  font-family: 'Montserrat', Arial, sans-serif;
-  font-size: 0.46rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-
-.envelope-card-couple {
-  margin: 1px 0 0;
-  color: #8c6838;
-  font-family: 'Boheme Floral', 'Alex Brush', 'Snell Roundhand', 'Great Vibes', cursive;
-  font-size: clamp(1.25rem, 3.6vw, 1.55rem);
-  line-height: 1.1;
-  white-space: nowrap;
+.envelope-card-message {
+  color: #6b5232;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: min(1.35rem, 7.6cqi);
+  font-style: italic;
+  line-height: 1.25;
   text-align: center;
-}
-
-.envelope-card-name {
-  display: inline-block;
-}
-
-.envelope-card-amp {
-  font-family: 'Alex Brush', cursive;
-  font-size: 1.1em;
-  margin: 0 4px;
-  color: #b79a62;
-}
-
-.envelope-card-date {
-  margin: 2px 0 0;
-  color: #6b7773;
-  font-family: 'Montserrat', Arial, sans-serif;
-  font-size: 0.44rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 /* Card slides upward gracefully: calibrated so it remains completely below the screen date */
@@ -4854,12 +4823,9 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 /* ============================================================
    INVITACIÓN: PORTADA (SOBRE) SIN RECORTES Y FLORES MÁS GRANDES
    ============================================================ */
-/* Tarjeta interior: nombres que se adaptan al ancho y fecha visible al abrir */
+/* Tarjeta interior: el mensaje se adapta al ancho y queda visible al abrir */
 .envelope-inner-card { container-type: inline-size; }
 .envelope-card-content { padding: 8px 8% 0; }
-.envelope-card-couple { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.18em; max-width: 100%; padding: 0.1em 0.2em; font-size: min(1.4rem, 7.2cqi); line-height: 1.2; white-space: normal; }
-.envelope-card-amp { margin: 0; }
-.envelope-card-date { font-size: min(0.56rem, 3.1cqi); }
 .envelope-visual.is-opening .envelope-inner-card { transform: translateZ(2px) translateY(-36%) scale(1.02); }
 @media (max-height: 740px) { .envelope-visual { margin-top: 44px !important; } }
 .envelope-visual { margin-top: clamp(48px, 8vh, 64px); }
@@ -5305,19 +5271,19 @@ a.group-action-btn { text-decoration: none; }
    se mantiene la letra original de la plantilla.
    ========================================================================== */
 main.fx-text { font-family: var(--font-text) !important; }
-main.fx-text :where(p, li, label, input, select, textarea, button, small, span, time, dd, dt, td, th, blockquote, cite, legend, a, strong, em, b):not(:where(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .wishes-couple-signature, .pass-card-couple, .cover-family, .cover-guest-title, h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title, .banking-account-number, .bank-meta-value, .bank-meta span, .floral-gift-value, .barcode-code, .audio-note-icon)):not(:where(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .wishes-couple-signature, .pass-card-couple, .cover-family, .cover-guest-title, h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title) *) {
+main.fx-text :where(p, li, label, input, select, textarea, button, small, span, time, dd, dt, td, th, blockquote, cite, legend, a, strong, em, b):not(:where(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .wishes-couple-signature, .pass-card-couple, .cover-family, .cover-guest-title, h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title, .banking-account-number, .bank-meta-value, .bank-meta span, .floral-gift-value, .barcode-code, .audio-note-icon)):not(:where(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .wishes-couple-signature, .pass-card-couple, .cover-family, .cover-guest-title, h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title) *) {
   font-family: var(--font-text) !important;
 }
-main.fx-titles :is(h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title):not(:is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .wishes-couple-signature, .pass-card-couple)),
-main.fx-titles :is(h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title):not(:is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .wishes-couple-signature, .pass-card-couple)) * {
+main.fx-titles :is(h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title):not(:is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .wishes-couple-signature, .pass-card-couple)),
+main.fx-titles :is(h2, h3, h4, .editorial-section-title, .moment-title, .moment-venue-name, .timeline-event-title, .gift-card-title, .banking-title, .rsvp-box-title, .closing-statement, .boho-dresscode-heading, .boho-gifts-heading, .boho-itinerary-heading, .boho-rsvp-heading, .boho-thankyou-script, .boho-venue-title, .boho-venue-place, .step-title, .boho-countdown-title):not(:is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .wishes-couple-signature, .pass-card-couple)) * {
   font-family: var(--font-titles) !important;
 }
 main.fx-guest :is(.cover-family, .cover-guest-title),
 main.fx-guest :is(.cover-family, .cover-guest-title) * {
   font-family: var(--font-guest) !important;
 }
-main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .wishes-couple-signature, .pass-card-couple),
-main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .envelope-card-couple, .envelope-card-amp, .wishes-couple-signature, .pass-card-couple) * {
+main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .wishes-couple-signature, .pass-card-couple),
+main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand-unified, .editorial-cover-names, .editorial-script-name, .editorial-script-amp, .editorial-couple-title, .editorial-title-name, .editorial-title-amp, .boho-script-couple, .script-partner, .script-amp, .invitation-hero h1, .envelope-initials, .wishes-couple-signature, .pass-card-couple) * {
   font-family: var(--font-names) !important;
 }
 
