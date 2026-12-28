@@ -1,6 +1,6 @@
 import React from 'react'
 
-const luxurySealImg = '/illustrations/luxury-seal-transparent.png'
+const luxurySealImg = '/illustrations/luxury-seal-clean.png'
 
 export function AnimatedWeddingEnvelope({
   isOpening,
@@ -8,7 +8,6 @@ export function AnimatedWeddingEnvelope({
   partnerOneName,
   partnerTwoName,
   weddingDate,
-  envelopeMonogram,
   formatDate,
 }) {
   const formattedDate = weddingDate && formatDate ? formatDate(weddingDate) : '24 de Julio de 2027'
@@ -19,7 +18,7 @@ export function AnimatedWeddingEnvelope({
       type="button"
       onClick={onOpen}
       disabled={isOpening}
-      aria-label="Abrir invitación"
+      aria-label={isOpening ? 'Abriendo invitación' : 'Abrir invitación'}
     >
       <span className="envelope-3d-stage">
         {/* Layer 1: Base interior del sobre con forro champagne satinado (Z: 0px) */}
@@ -52,19 +51,13 @@ export function AnimatedWeddingEnvelope({
         {/* Layer 4: Solapa 3D abatible (Z: 6px cerrado -> Z: -1px abierto detrás del sobre) */}
         <span className="envelope-flap-3d">
           <span className="envelope-flap-front" />
-          {/* Fuera del clip-path triangular para que el monograma no se recorte */}
-          <span className="envelope-flap-monogram" aria-hidden="true">{envelopeMonogram}</span>
           <span className="envelope-flap-back" aria-hidden="true" />
         </span>
 
         {/* Layer 5: Sello de lacre dorado artesanal (Z: 8px) */}
         <span className="envelope-wax-seal" aria-hidden="true">
-          <img src={luxurySealImg} alt="Sello de lacre" />
+          <img src={luxurySealImg} alt="" />
         </span>
-      </span>
-
-      <span className="envelope-open-label">
-        {isOpening ? 'Abriendo invitación...' : 'Dar click para abrir'}
       </span>
     </button>
   )

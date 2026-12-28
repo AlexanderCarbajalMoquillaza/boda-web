@@ -50,7 +50,6 @@ export function FloralRomanceTemplate({
   visibleAddress,
   mapQuery,
   mapExternalUrl,
-  envelopeMonogram,
   updateGuest,
   changeAttendeesCount,
   openMap,
@@ -111,7 +110,6 @@ export function FloralRomanceTemplate({
               partnerOneName={invitation.partnerOneName}
               partnerTwoName={invitation.partnerTwoName}
               weddingDate={invitation.weddingDate}
-              envelopeMonogram={envelopeMonogram}
               formatDate={formatDate}
             />
 
