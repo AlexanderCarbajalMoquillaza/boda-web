@@ -188,7 +188,10 @@ function PersonalizedInvitationPage() {
         // Reproducción de audio en dispositivos móviles sujeta a interacción del usuario
       }
     }
-    window.setTimeout(() => setIsOpened(true), 2800)
+    window.setTimeout(() => {
+      window.scrollTo(0, 0)
+      setIsOpened(true)
+    }, 2800)
   }
 
   useGoogleFonts([invitation?.fontNames, invitation?.fontGuest, invitation?.fontTitles, invitation?.fontText])

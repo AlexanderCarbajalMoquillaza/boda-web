@@ -121,12 +121,6 @@ export function EditorialCardsTemplate({
             className="editorial-corner-floral corner-br"
             aria-hidden="true"
           />
-          <img
-            src={seaGlassBouquet}
-            alt=""
-            className="cover-floral-image cover-floral-bottom"
-            aria-hidden="true"
-          />
 
           <div className="editorial-cover-center">
             {/* Texto Nuestra Boda superior */}

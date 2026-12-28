@@ -91,19 +91,19 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .muted-text { color: #8a9691; }
 .status-screen, .code-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #f4f1ea; text-align: center; }
 .error-screen { color: #934f45; }
-.invitation-cover { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow-y: auto; overflow-x: hidden; min-height: 100dvh; min-height: -webkit-fill-available; padding: 24px; background-color: var(--invitation-background, #f4f1ea); opacity: 1; }
+.invitation-cover { position: absolute; inset: 0 0 auto; z-index: 9999; display: grid; place-items: center; overflow: hidden; min-height: 100vh; min-height: 100dvh; padding: 24px; background-color: var(--invitation-background, #f4f1ea); opacity: 1; }
 .invitation-cover::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--invitation-background, #f4f1ea) 92%, white); }
 .invitation-body-hidden { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; max-height: 0 !important; overflow: hidden !important; }
 .invitation-cover-content { position: relative; z-index: 2; width: min(100%, 540px); padding: 24px 18px clamp(95px, 15vh, 130px); text-align: center; }
 .eyebrow-enhanced { font-size: clamp(0.95rem, 2.5vw, 1.25rem) !important; letter-spacing: 0.25em !important; font-weight: 600; text-transform: uppercase; margin-bottom: 12px; }
-.cover-couple { display: flex; align-items: baseline; justify-content: center; max-width: 540px; margin: 8px auto 22px; gap: .22em; font-family: 'Boheme Floral', 'Snell Roundhand', 'Segoe Script', 'Brush Script MT', cursive; font-size: clamp(2.4rem, 8.4vw, 4.85rem); font-weight: 400; line-height: 1; }
-.cover-couple-enhanced { font-size: clamp(2.9rem, 9.2vw, 5rem) !important; gap: .25em; }
+.cover-couple { display: flex; align-items: baseline; justify-content: center; max-width: 540px; margin: 8px auto 22px; gap: .22em; font-family: 'Boheme Floral', 'Snell Roundhand', 'Segoe Script', 'Brush Script MT', cursive; font-weight: 400; line-height: 1; }
+.cover-couple-enhanced { gap: .25em; }
 .cover-name { display: inline-block; padding: 0 .02em; white-space: nowrap; letter-spacing: .015em; }
 .cover-ampersand { display: inline-block; color: var(--accent-color, #b79a62); font-family: Georgia, 'Times New Roman', serif; font-size: .68em; font-style: italic; line-height: 1; }
 .cover-ampersand-unified { display: inline-block; color: var(--accent-color, #b79a62); font-family: inherit; font-size: 0.88em; font-weight: inherit; margin: 0 0.15em; line-height: 1; }
 .cover-ampersand + .cover-name { margin-left: .14em; }
 .cover-date { margin: 0; color: #68736f; font-family: Arial, sans-serif; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
-.cover-family { margin: 12px 0 4px; color: #34403d; font-family: 'Boheme Floral', 'Snell Roundhand', 'Segoe Script', cursive; font-size: clamp(2rem, 5.4vw, 2.8rem); letter-spacing: .02em; line-height: 1.1; }
+.cover-family { margin: 12px 0 4px; color: #34403d; font-family: 'Boheme Floral', 'Snell Roundhand', 'Segoe Script', cursive; letter-spacing: .02em; line-height: 1.1; }
 .cover-reservation { margin: 6px 0 0; color: #556461; font-family: 'Montserrat', Arial, sans-serif; font-size: clamp(0.72rem, 2.2vw, 0.82rem); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; }
 .cover-reservation strong { color: var(--accent-color, #b79a62); font-size: 1.05em; font-weight: 700; }
 /* ==========================================================================
@@ -522,7 +522,6 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   .invitation-cover-content { padding-top: clamp(16px, 3vh, 32px); }
   .envelope-visual { width: min(68vw, 280px); }
   .envelope-initials { top: 27%; font-size: 1.2rem; }
-  .cover-couple { font-size: clamp(2.4rem, 8.5vw, 3.4rem); }
   .cover-ampersand + .cover-name { margin-left: .2em; }
   .cover-floral-tl,
   .editorial-corner-floral.corner-tl { width: min(28vw, 130px); max-height: 130px; }
@@ -537,11 +536,10 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   .invitation-cover { padding: 12px 10px; }
   .invitation-cover-content { padding: 8px 8px 85px; }
   .cover-eyebrow-higher { margin-bottom: 8px !important; font-size: 0.85rem !important; }
-  .cover-couple { margin: 2px auto 6px !important; font-size: clamp(2rem, 7vw, 2.6rem) !important; }
+  .cover-couple { margin: 2px auto 6px !important; }
   .cover-date { font-size: 0.72rem !important; }
   .envelope-visual { width: min(54vw, 220px) !important; margin: 10px auto 0 !important; }
   .cover-guest-family-lower { margin-top: 10px !important; }
-  .cover-family { font-size: clamp(1.5rem, 4.8vw, 2rem) !important; }
   .cover-reservation { font-size: 0.68rem !important; }
   .cover-floral-tl,
   .cover-floral-tr,
@@ -551,8 +549,6 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   .cover-floral-br,
   .editorial-corner-floral.corner-bl,
   .editorial-corner-floral.corner-br { width: min(20vw, 85px) !important; max-height: 85px !important; }
-  .cover-floral-bottom,
-  .editorial-cover-screen .cover-floral-bottom { width: min(28vw, 120px) !important; max-height: 75px !important; bottom: 0 !important; }
 }
 @media (max-width: 700px) { .summary-metrics { grid-template-columns: repeat(2, 1fr); } .group-form .primary-button { justify-self: center; } }
 
@@ -1047,7 +1043,6 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .theme-editorial-cards {
   background-color: var(--invitation-lateral, var(--invitation-background, #f9f4f0));
   min-height: 100vh;
-  position: relative;
   font-family: 'Montserrat', Arial, sans-serif;
   color: #2b2b2b;
   padding: 0 0 60px;
@@ -1055,8 +1050,10 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 
 /* 1. PANTALLA DE INICIO (PORTADA ADAPTABLE A PC, TABLETS Y MÓVILES) */
 .editorial-cover-screen {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: 0 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
   z-index: 9999;
   background-color: var(--invitation-background, #f7efe9);
   display: flex;
@@ -1156,7 +1153,7 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 }
 .editorial-script-name {
   font-family: 'Alex Brush', cursive;
-  font-size: clamp(3.2rem, 13vw, 5.8rem);
+ 
   font-weight: 400;
   color: var(--accent-color, #7A1C2E);
   line-height: 1.05;
@@ -1226,7 +1223,7 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .cover-guest-title {
   margin: 0 0 2px;
   font-family: 'Alex Brush', cursive;
-  font-size: 1.6rem;
+ 
   color: var(--accent-color, #7A1C2E);
 }
 .cover-guest-passes {
@@ -2456,7 +2453,7 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   flex-direction: column;
   align-items: center;
   font-family: 'Boheme Floral', 'Snell Roundhand', 'Segoe Script', cursive;
-  font-size: clamp(2.8rem, 8.5vw, 4rem);
+ 
   font-weight: 400;
   color: #2b221d;
   margin: 0;
@@ -2506,7 +2503,7 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   color: #5d534b;
 }
 .date-day-big {
-  font-size: 2.8rem;
+  font-size: 2.1rem;
   line-height: 1;
   color: #2b221d;
 }
@@ -3034,42 +3031,11 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   max-height: 190px;
   object-position: bottom right;
 }
-.cover-floral-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%) !important;
-  width: min(34vw, 150px);
-  max-height: clamp(75px, 12vh, 110px);
-  pointer-events: none;
-  z-index: 1;
-  object-fit: contain;
-  opacity: 0.95;
-  transition: opacity 450ms ease 2350ms;
-}
-.editorial-cover-screen .cover-floral-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%) !important;
-  width: min(34vw, 150px);
-  max-height: clamp(75px, 12vh, 110px);
-  pointer-events: none;
-  z-index: 1;
-  object-fit: contain;
-  opacity: 0.95;
-  transition: opacity 450ms ease 2350ms;
-}
 .invitation-cover.is-opening .cover-floral-tl,
 .invitation-cover.is-opening .cover-floral-tr,
 .invitation-cover.is-opening .cover-floral-bl,
 .invitation-cover.is-opening .cover-floral-br {
   transform: none;
-  opacity: 0.95;
-}
-.invitation-cover.is-opening .cover-floral-bottom,
-.editorial-cover-screen.is-opening .cover-floral-bottom {
-  transform: translateX(-50%) !important;
   opacity: 0.95;
 }
 .boho-top-center-garland {
@@ -4857,7 +4823,7 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 }
 
 /* Nombres de los novios: se reparten en 2 líneas si no caben, sin cortarse */
-.editorial-cards-theme .editorial-couple-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.2em; max-width: 100%; padding: 0.08em 0.25em 0.12em; font-size: clamp(2rem, 9.4vw, 3.8rem); line-height: 1.2; overflow-wrap: anywhere; }
+.editorial-cards-theme .editorial-couple-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 0.2em; max-width: 100%; padding: 0.08em 0.25em 0.12em; line-height: 1.2; overflow-wrap: anywhere; }
 .editorial-cards-theme .editorial-title-amp { margin: 0; }
 
 /* Menos aire entre bloques */
@@ -5390,11 +5356,6 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
   height: auto !important;
   max-height: clamp(170px, 45vw, 270px) !important;
 }
-.cover-floral-image.cover-floral-bottom {
-  width: clamp(160px, 42vw, 220px) !important;
-  height: auto !important;
-  max-height: 170px !important;
-}
 
 /* Boho: fotos de Historia y Sesión preboda con el mismo borde en zigzag (papel rasgado) */
 .boho-rustic-theme .invitation-gallery-item {
@@ -5621,20 +5582,73 @@ main.fx-names :is(.cover-couple, .cover-name, .cover-ampersand, .cover-ampersand
    interlineado que las rectas. --names-leading lo ajusta invitationFonts.js
    según la fuente elegida; sin elección se usa el valor caligráfico.
    ========================================================================== */
-.cover-couple,
-.editorial-cards-theme .editorial-couple-title,
-.boho-script-couple,
 .wishes-couple-signature,
-.invitation-hero h1,
 .pass-card-couple { line-height: var(--names-leading, 1.5); }
 .cover-couple { margin-top: 0; }
-/* Aquí el "&" va en su propia línea y ya separa los nombres: basta un poco menos */
-.editorial-script-name { line-height: calc(var(--names-leading, 1.5) - 0.12); }
 .editorial-script-amp { margin: 0; line-height: 1.1; }
 .script-amp { line-height: 1.1; }
 
 /* Portada: nombre del invitado y "Hemos reservado X pases para ti" con más aire */
-.cover-family, .cover-guest-title { margin-bottom: 0; line-height: 1.4; }
+.cover-family, .cover-guest-title { margin-bottom: 0; }
 .cover-reservation, .cover-guest-passes { margin-top: 10px; text-wrap: balance; }
 .cover-guest-passes { font-size: var(--tx-size); line-height: 1.4; }
 .editorial-cover-guest-badge { border-radius: 32px; }
+
+/* ==========================================================================
+   JERARQUÍA DE LA PORTADA: 1) novios, 2) familia invitada, 3) fecha
+   Único lugar donde se define el tamaño de los nombres y del invitado, sin
+   excepciones para pantallas bajas. Estas variables las pone invitationFonts.js:
+   --names-scale / --guest-scale: a igual tamaño, unas letras se ven más chicas;
+   --names-weight: 600 si la fuente tiene negrita real; si no, --names-stroke
+   engrosa el trazo (la negrita simulada deforma las caligráficas).
+   Los valores por defecto corresponden a la letra original de cada plantilla.
+   ========================================================================== */
+.personalized-page, .invitation-page {
+  --names-base: clamp(3rem, 14.5vw, 4.6rem);
+  --guest-base: clamp(2.2rem, 9.6vw, 3rem);
+}
+/* Alex Brush (Editorial Cards y nombres dentro de la invitación editorial) */
+.editorial-script-name, .editorial-cards-theme .editorial-couple-title, .theme-editorial-cards .editorial-couple-title {
+  font-size: calc(var(--names-base) * var(--names-scale, 1));
+  line-height: var(--names-leading, 1.2);
+}
+/* Boheme Floral: minúsculas muy pequeñas y trazo muy fino */
+.cover-couple, .boho-script-couple {
+  font-size: calc(var(--names-base) * var(--names-scale, 1.2));
+  line-height: var(--names-leading, 1.45);
+}
+/* Georgia */
+.invitation-hero h1 {
+  font-size: calc(var(--names-base) * var(--names-scale, 0.85));
+  line-height: var(--names-leading, 1.3);
+}
+.cover-couple, .editorial-script-name, .boho-script-couple, .editorial-couple-title, .invitation-hero h1 {
+  font-weight: var(--names-weight, 400);
+  font-synthesis: none;
+  -webkit-text-stroke: var(--names-stroke, 0.018em) currentColor;
+}
+.invitation-hero h1 { font-weight: var(--names-weight, 600); -webkit-text-stroke-width: var(--names-stroke, 0); }
+.cover-ampersand { font-weight: 400; -webkit-text-stroke-width: 0; }
+
+.cover-family { font-size: calc(var(--guest-base) * var(--guest-scale, 1.2)); -webkit-text-stroke: var(--guest-stroke, 0.016em) currentColor; }
+.cover-guest-title { font-size: calc(var(--guest-base) * var(--guest-scale, 1)); -webkit-text-stroke: var(--guest-stroke, 0.012em) currentColor; }
+.cover-family, .cover-guest-title { line-height: 1.25; font-synthesis: none; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* Un nombre largo pasa a otra línea antes que salirse de la pantalla */
+.cover-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.cover-date { color: #4b5753; font-weight: 600; letter-spacing: 0.08em; }
+/* Computadora: los nombres caben en una sola línea y la portada entra completa */
+@media (min-width: 701px) {
+  .invitation-cover-content { width: min(100%, 820px); padding-block: 16px 32px; }
+  .invitation-cover-content .cover-couple { max-width: 100%; margin-bottom: 14px; }
+  .invitation-cover-content .envelope-visual { margin-top: 32px; }
+  .combo-cover-content .editorial-cover-guest-badge { width: fit-content; margin-inline: auto; padding-inline: 36px; }
+}
+/* Celular: el texto empieza debajo de las flores de arriba; si no cabe, la portada crece y se desliza */
+@media (max-width: 700px) {
+  .invitation-cover-content, .editorial-cover-center { padding: 64px 4px 60px; }
+  .cover-couple { margin-bottom: 14px !important; }
+  .envelope-visual { margin-top: 24px !important; }
+  .editorial-hearts-icon { margin: 0 0 20px; }
+  .editorial-cover-names { margin-bottom: 12px; }
+}

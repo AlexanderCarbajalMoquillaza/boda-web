@@ -123,12 +123,6 @@ export function EditorialFloralComboTemplate({
             className="editorial-corner-floral corner-br"
             aria-hidden="true"
           />
-          <img
-            src={seaGlassBouquet}
-            alt=""
-            className="cover-floral-image cover-floral-bottom"
-            aria-hidden="true"
-          />
 
           <div className="invitation-cover-content combo-cover-content">
             {/* Texto Nuestra Boda ubicado más arriba con amplio margen */}
