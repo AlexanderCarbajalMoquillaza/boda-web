@@ -7,7 +7,7 @@ import { EmailChipsInput } from '../components/EmailChipsInput'
 import { UsersManager } from '../components/UsersManager'
 import { WeddingPicker, AdminWeddingsList } from '../components/WeddingPicker'
 import { FontPicker } from '../components/FontPicker'
-import { GARDEN_DRESS_NOTE, GARDEN_DRESS_STYLE, GARDEN_WELCOME } from '../utils/gardenTexts'
+import { GARDEN_WELCOME } from '../utils/gardenTexts'
 import { createAdminUser, createGuestGroup, updateGuestGroup, deleteGuestGroup, createWedding, deleteAdminUser, deleteWeddingAudio, deleteWeddingPhoto, getAdminOverview, getGuestGroups, getAllWeddings, getImageUrl, getManagedPhotos, getMyWeddings, getPublicAudio, getWeddingContent, login, updateWeddingContent, uploadWeddingAudio, uploadWeddingDressCodeImage, uploadWeddingPhoto, uploadWeddingLogo, toggleCheckInAdmin } from '../services/api'
 import {
   IconCheckCircle,
@@ -234,7 +234,6 @@ function AdminPage() {
   const [editGroupForm, setEditGroupForm] = useState({ contactName: '', maxGuestsAllowed: 1, contactEmail: '', contactPhone: '' })
   const [contentForm, setContentForm] = useState(emptyContent)
   const isGarden = contentForm.templateId === 'GARDEN_ENVELOPE'
-  const gardenDressText = `${contentForm.dressCode?.trim() || GARDEN_DRESS_STYLE}\n${GARDEN_DRESS_NOTE}`
   const [scheduleItems, setScheduleItems] = useState([])
   const [faqItems, setFaqItems] = useState([])
   const [tableItems, setTableItems] = useState([])
@@ -1643,6 +1642,7 @@ function AdminPage() {
             {isGarden && !contentForm.welcomeMessage?.trim() && (
               <button type="button" className="secondary-button garden-text-button" onClick={() => setContentForm({ ...contentForm, welcomeMessage: GARDEN_WELCOME })}>Editar el texto que se muestra ahora</button>
             )}
+            {isGarden && <p className="editor-hint">Si lo dejas vacío, se muestra la frase de ejemplo. Para no mostrar ninguna, desmarca "Bienvenida" en Secciones visibles.</p>}
             <label>Cita bíblica o referencia (opcional)
               <input
                 maxLength={255} value={contentForm.welcomeCitation || ''}
@@ -1751,11 +1751,8 @@ function AdminPage() {
           <section className="content-editor-block">
             <h3>Código de vestimenta</h3>
             <p className="editor-hint">Escribe la indicación que verán los invitados y usa una imagen propia o una URL de imagen. No se impondrá ninguna ilustración predeterminada.</p>
-            <label>Descripción para invitados<textarea maxLength={255} value={contentForm.dressCode || ''} onChange={(event) => setContentForm({ ...contentForm, dressCode: event.target.value, dressCodePreset: '' })} placeholder={isGarden ? gardenDressText : 'Ejemplo: Formal. Mujeres: vestido largo. Hombres: traje oscuro.'} rows={isGarden ? 4 : 3} /></label>
-            {isGarden && <p className="editor-hint">En la Plantilla 5, la primera línea es el estilo (por ejemplo, Formal) y las siguientes son el mensaje para los invitados.</p>}
-            {isGarden && !contentForm.dressCode?.trim().includes('\n') && gardenDressText.length <= 255 && (
-              <button type="button" className="secondary-button garden-text-button" onClick={() => setContentForm({ ...contentForm, dressCode: gardenDressText, dressCodePreset: '' })}>Editar el texto que se muestra ahora</button>
-            )}
+            <label>Descripción para invitados<textarea maxLength={255} value={contentForm.dressCode || ''} onChange={(event) => setContentForm({ ...contentForm, dressCode: event.target.value, dressCodePreset: '' })} placeholder={isGarden ? 'Ejemplo:\nElegante\nMujeres: vestido largo\nHombres: traje oscuro' : 'Ejemplo: Formal. Mujeres: vestido largo. Hombres: traje oscuro.'} rows={isGarden ? 4 : 3} /></label>
+            {isGarden && <p className="editor-hint">En la Plantilla 5, la primera línea es el estilo (por ejemplo, Elegante) y las siguientes, si las hay, un mensaje opcional. Si dejas todo vacío, la sección no aparece.</p>}
             <div className="dress-code-upload">
               <label>Subir imagen desde tu equipo<input type="file" accept="image/*" onChange={(event) => setDressCodeImageFile(event.target.files?.[0] || null)} /></label>
               <button type="button" className="secondary-button upload-image-button" onClick={handleDressCodeImageUpload} disabled={uploadingDressCode}>{uploadingDressCode ? 'Cargando imagen...' : 'Cargar imagen'}</button>
