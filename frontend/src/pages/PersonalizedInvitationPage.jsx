@@ -5,6 +5,7 @@ import { FloralRomanceTemplate } from '../components/FloralRomanceTemplate'
 import { EditorialCardsTemplate } from '../components/EditorialCardsTemplate'
 import { EditorialFloralComboTemplate } from '../components/EditorialFloralComboTemplate'
 import { invitationFontProps, useFitNames, useGoogleFonts } from '../utils/invitationFonts'
+import { GardenEnvelopeTemplate } from '../components/GardenEnvelopeTemplate'
 import { BohoRusticTemplate } from '../components/BohoRusticTemplate'
 
 function formatDate(date) {
@@ -210,6 +211,7 @@ function PersonalizedInvitationPage() {
   const templateId = invitation?.templateId || 'FLORAL_ROMANCE'
   const isEditorial = templateId === 'EDITORIAL_CARDS' || templateId === 'EDITORIAL_FLORAL_COMBO'
   const isBoho = templateId === 'BOHO_CHIC_MINIMAL'
+  const isGarden = templateId === 'GARDEN_ENVELOPE'
 
   const templateProps = {
     invitation,
@@ -250,7 +252,9 @@ function PersonalizedInvitationPage() {
     formatDate,
   }
 
-  const themeClass = isBoho
+  const themeClass = isGarden
+    ? 'theme-garden'
+    : isBoho
     ? 'theme-boho-rustic'
     : isEditorial
       ? 'theme-editorial-cards'
@@ -273,7 +277,8 @@ function PersonalizedInvitationPage() {
       {templateId === 'EDITORIAL_CARDS' && <EditorialCardsTemplate {...templateProps} />}
       {templateId === 'EDITORIAL_FLORAL_COMBO' && <EditorialFloralComboTemplate {...templateProps} />}
       {templateId === 'BOHO_CHIC_MINIMAL' && <BohoRusticTemplate {...templateProps} />}
-      {templateId !== 'EDITORIAL_CARDS' && templateId !== 'EDITORIAL_FLORAL_COMBO' && templateId !== 'BOHO_CHIC_MINIMAL' && (
+      {isGarden && <GardenEnvelopeTemplate {...templateProps} />}
+      {templateId !== 'EDITORIAL_CARDS' && templateId !== 'EDITORIAL_FLORAL_COMBO' && templateId !== 'BOHO_CHIC_MINIMAL' && !isGarden && (
         <FloralRomanceTemplate {...templateProps} />
       )}
 

@@ -44,7 +44,7 @@ public class WeddingContentRequest {
     @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontGuest;
     @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontTitles;
     @Pattern(regexp = "^$|^(BOHEME_FLORAL|ALEX_BRUSH|GREAT_VIBES|PARISIENNE|PINYON_SCRIPT|ALLURA|DANCING_SCRIPT|CORMORANT_GARAMOND|PLAYFAIR_DISPLAY|EB_GARAMOND|LORA|GEORGIA|MONTSERRAT|RALEWAY|JOSEFIN_SANS|LATO)$", message = "La fuente de letra seleccionada no existe") private String fontText;
-    @Pattern(regexp = "^$|^(FLORAL_ROMANCE|EDITORIAL_CARDS|EDITORIAL_FLORAL_COMBO|BOHO_CHIC_MINIMAL)$", message = "La plantilla seleccionada no existe") private String templateId = "FLORAL_ROMANCE";
+    @Pattern(regexp = "^$|^(FLORAL_ROMANCE|EDITORIAL_CARDS|EDITORIAL_FLORAL_COMBO|BOHO_CHIC_MINIMAL|GARDEN_ENVELOPE)$", message = "La plantilla seleccionada no existe") private String templateId = "FLORAL_ROMANCE";
     @Size(max = 120, message = "El nombre del papá de la novia admite máximo 120 caracteres") private String brideFatherName;
     @Size(max = 120, message = "El nombre de la mamá de la novia admite máximo 120 caracteres") private String brideMotherName;
     @Size(max = 120, message = "El nombre del papá del novio admite máximo 120 caracteres") private String groomFatherName;
@@ -54,6 +54,9 @@ public class WeddingContentRequest {
     @Size(max = 255, message = "La cita bíblica o referencia admite máximo 255 caracteres") private String welcomeCitation;
     @Size(max = 500, message = "El logo tiene una dirección demasiado larga") private String customLogoUrl;
     @Size(max = 255, message = "Los correos de notificación admiten máximo 255 caracteres en total") private String notificationEmail;
+    private LocalDate rsvpDeadline;
+    @Pattern(regexp = "^$|^\\+?[0-9][0-9 ()-]{6,18}$", message = "El WhatsApp de la primera persona debe tener solo números, con código de país (ej. +51 987 654 321)") private String contactOnePhone;
+    @Pattern(regexp = "^$|^\\+?[0-9][0-9 ()-]{6,18}$", message = "El WhatsApp de la segunda persona debe tener solo números, con código de país (ej. +51 987 654 321)") private String contactTwoPhone;
 
     public String getNotificationEmail() { return notificationEmail; }
     public void setNotificationEmail(String notificationEmail) { this.notificationEmail = notificationEmail; }
@@ -151,4 +154,11 @@ public class WeddingContentRequest {
     public void setWelcomeCitation(String value) { this.welcomeCitation = value; }
     public String getCustomLogoUrl() { return customLogoUrl; }
     public void setCustomLogoUrl(String value) { this.customLogoUrl = value; }
+
+    public LocalDate getRsvpDeadline() { return rsvpDeadline; }
+    public void setRsvpDeadline(LocalDate value) { this.rsvpDeadline = value; }
+    public String getContactOnePhone() { return contactOnePhone; }
+    public void setContactOnePhone(String value) { this.contactOnePhone = value; }
+    public String getContactTwoPhone() { return contactTwoPhone; }
+    public void setContactTwoPhone(String value) { this.contactTwoPhone = value; }
 }

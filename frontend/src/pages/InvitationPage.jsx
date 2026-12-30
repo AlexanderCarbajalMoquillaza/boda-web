@@ -62,7 +62,7 @@ function InvitationPage() {
     )
   }
 
-  const isEditorial = invitation.templateId === 'EDITORIAL_CARDS' || invitation.templateId === 'EDITORIAL_FLORAL_COMBO' || invitation.templateId === 'BOHO_CHIC_MINIMAL'
+  const isEditorial = invitation.templateId === 'EDITORIAL_CARDS' || invitation.templateId === 'EDITORIAL_FLORAL_COMBO' || invitation.templateId === 'BOHO_CHIC_MINIMAL' || invitation.templateId === 'GARDEN_ENVELOPE'
 
   return (
     <main

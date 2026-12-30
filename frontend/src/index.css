@@ -469,7 +469,8 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
 .repeat-heading h3 { margin: 0 0 12px; font-size: 1.25rem; font-weight: 400; }
 .repeat-row { display: grid; grid-template-columns: 120px 1fr 1fr auto; gap: 8px; align-items: center; margin-top: 12px; }
 .repeat-row-faq { grid-template-columns: 1fr 1fr auto; }
-.repeat-row input { width: 100%; min-width: 0; }
+.repeat-row :is(input, textarea) { width: 100%; min-width: 0; }
+.repeat-row textarea { resize: vertical; }
 .location-row, .gift-row { grid-template-columns: 140px 1fr 1fr 1fr auto; }
 .seat-planner { margin: 20px 0; padding: 18px; border: 1px solid #d9e2df; background: #f8faf8; }
 .seat-planner h3 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 400; }
@@ -2982,6 +2983,15 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   background: #d97706 !important;
   color: #ffffff !important;
 }
+.garden-badge {
+  background: #4f7a3a !important;
+  color: #ffffff !important;
+}
+.garden-sample {
+  background: linear-gradient(135deg, #f3f5f0, #dbe8d0) !important;
+  color: #35532f !important;
+}
+.garden-template-tip { margin-top: 14px; }
 .combo-sample {
   background: linear-gradient(135deg, #fdf6ec, #eff6ff) !important;
   color: #1e3a8a !important;
