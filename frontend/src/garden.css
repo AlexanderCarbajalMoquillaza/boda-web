@@ -191,7 +191,11 @@
 /* Ceremonia y recepción */
 .g-venues { display: grid; gap: 30px; padding: 34px 16px 0; }
 .g-venue { display: grid; justify-items: center; }
-.g-church { width: 112px; } .g-couple { width: 122px; }
+.g-church { width: 112px; }
+.g-flower-branch { display: grid; place-items: center; width: min(74%, 290px); }
+.g-flower-branch > * { grid-area: 1 / 1; }
+.g-flower-branch .g-laurel { width: 100%; }
+.g-flower-branch img { width: 27%; filter: drop-shadow(0 3px 4px rgba(40, 50, 35, .2)); }
 .g-venue-time { display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 0; font-family: var(--g-date-font); font-size: 1.5rem; line-height: 1.2; }
 .g-clock { width: 24px; }
 

@@ -36,35 +36,14 @@ function ChurchLine({ className }) {
   )
 }
 
+/** Dos copas que brindan. */
 function CheerLine({ className }) {
   return (
     <svg {...line} className={className} viewBox="0 0 120 125">
-      <g fill="currentColor" stroke="none"><path d="M28 12l9 18 4-3zM57 3l1 21h5l1-21zM92 12 79 27l4 3z" /></g>
-      <path d="M16 122V58c0-12 8-22 22-22h22" /><path d="M16 60c0-6-6-6-6 0v62h100V44c0-6-9-6-9 0v22" />
-      <circle cx="58" cy="66" r="14" /><circle cx="86" cy="70" r="13" />
-      <path d="M46 60c8 0 14-3 18-8M75 64c6 2 14 1 20-4" />
-      <path d="M36 122V96c0-9 8-15 22-15 9 0 14 3 17 7M75 122V97c0-7 4-13 12-13 9 0 15 5 15 13v25" />
-      <path d="M30 44c-4-5-11 0-6 6l6 6 6-6c5-6-2-11-6-6z" fill="currentColor" />
-    </svg>
-  )
-}
-
-function DanceCouple({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 140 160" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      {/* Novio */}
-      <path d="M31 42c-9 3-13 10-13 22l2 34 2 54h10l4-44 5 44h10l-1-60 1-30c0-11-6-18-20-20z" fill="#22262a" />
-      <path d="M45 46 62 30 72 12" fill="none" stroke="#22262a" strokeWidth="8" />
-      <path d="M22 56c-4 14 4 24 28 20" fill="none" stroke="#22262a" strokeWidth="8" />
-      <path d="M34 42l4 16 5-15z" fill="#fff" /><path d="M38 45v12" stroke="#22262a" strokeWidth="2" />
-      <path d="M20 152h13v4H17zM40 152h13l3 4H40z" fill="#111" />
-      <circle cx="38" cy="28" r="9.5" fill="#fff" stroke="#22262a" strokeWidth="1.6" /><path d="M28 28c-2-14 18-17 20-5-7-1-12 0-14 6-2 2-5 1-6-1z" fill="#22262a" />
-      {/* Novia */}
-      <path d="M74 60c-4 10-3 18-1 25-8 24-19 48-25 66 20 8 70 10 86-3-16-14-32-38-41-62 3-8 2-17-2-26-5-4-12-4-17 0z" fill="#fff" stroke="#22262a" strokeWidth="1.8" />
-      <path d="M76 88c-3 22-8 42-14 62M84 88c2 22 2 44 0 66M90 88c8 24 18 44 30 60M73 85h20" fill="none" stroke="#22262a" strokeWidth="1.1" />
-      <path d="M76 60C80 42 78 28 73 12" fill="none" stroke="#22262a" strokeWidth="6.5" /><path d="M76 60C80 42 78 28 73 12" fill="none" stroke="#fff" strokeWidth="3.6" />
-      <path d="M90 62c4 12-14 16-40 13" fill="none" stroke="#22262a" strokeWidth="6.5" /><path d="M90 62c4 12-14 16-40 13" fill="none" stroke="#fff" strokeWidth="3.6" />
-      <circle cx="87" cy="44" r="9" fill="#fff" stroke="#22262a" strokeWidth="1.6" /><path d="M79 41c3-12 19-10 19 3 0 6-2 10-6 12 1-8-3-13-13-15z" fill="#22262a" /><circle cx="99" cy="48" r="5" fill="#22262a" />
+      <g transform="rotate(14 34 70)"><path d="M22 28h26l-2 32c-1 9-5 13-11 13s-10-4-11-13z" /><path d="M23 45h24M35 73v34M23 109c3-3 21-3 24 0z" /></g>
+      <g transform="rotate(-14 86 70)"><path d="M72 28h26l-2 32c-1 9-5 13-11 13s-10-4-11-13z" /><path d="M73 45h24M85 73v34M73 109c3-3 21-3 24 0z" /></g>
+      <path d="M60 4v13M45 8l5 11M75 8l-5 11" />
+      <g fill="currentColor" stroke="none"><circle cx="37" cy="56" r="1.8" /><circle cx="33" cy="64" r="1.5" /><circle cx="83" cy="56" r="1.8" /><circle cx="87" cy="64" r="1.5" /></g>
     </svg>
   )
 }
@@ -72,37 +51,9 @@ function DanceCouple({ className }) {
 /** Dibujo de cada momento del itinerario según su nombre. */
 export function ItineraryIcon({ title = '' }) {
   if (/ceremonia|misa|iglesia|templo|capilla|religios/i.test(title)) return <ChurchLine className="g-itin-svg" />
-  if (/entrada|baile|vals|novios/i.test(title)) return <DanceCouple className="g-itin-svg" />
+  if (/entrada|baile|vals|novios/i.test(title)) return <RingsHeart className="g-itin-svg" stroke="currentColor" />
   if (/recepci|bienvenida|brindis|fiesta|celebraci|hora loca|coctel|cóctel/i.test(title)) return <CheerLine className="g-itin-svg" />
   return <ActivityIcon title={title} className="g-itin-svg is-small" />
-}
-
-export function BridalCouple({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 150 190" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
-      {/* Novio */}
-      <path d="M31 108h42l-2 80H55l-3-60-4 60H32z" fill="#23262b" />
-      <path d="M30 60c-12 3-15 12-15 26v34h10v14h52V78c0-11-6-16-16-18z" fill="#fbfaf7" stroke="#d9d5cc" strokeWidth="1.2" />
-      <path d="M31 112h45v10H31z" fill="#23262b" /><path d="M27 84v38M46 70v40" stroke="#d9d5cc" strokeWidth="1.2" />
-      <path d="M15 118h10v7a5 5 0 0 1-10 0z" fill="#e9b992" />
-      <path d="M39 48h14v12l-7 7-7-7z" fill="#dfa67e" />
-      <path d="M46 65l-9-4v9zM46 65l9-4v9z" fill="#23262b" />
-      <path d="M33 27c0-10 28-10 28 0v10c0 10-7 17-14 17s-14-7-14-17z" fill="#efc09a" />
-      <path d="M31 33c-5-20 10-26 20-23 10-3 16 8 11 22-2-6-4-9-7-10-7 3-14 2-19 1-2 3-3 6-5 10z" fill="#6b3a22" />
-      <path d="M52 35v1M58 35v1" stroke="#3a241a" strokeWidth="2.4" /><path d="M51 44c3 2 5 2 7 0" stroke="#b5654d" strokeWidth="1.6" fill="none" />
-      {/* Novia */}
-      <path d="M90 84c-4 12-4 22-1 32-8 24-12 48-13 72h66c-1-26-7-50-15-72 3-11 2-22-2-32z" fill="#fdfdfb" stroke="#dcd8d0" strokeWidth="1.2" />
-      <path d="M92 70h30l4 16c-10 5-27 5-37 0z" fill="#efc09a" /><path d="M84 84c-3-9 12-9 23-4 12-5 27-5 24 4l-4 11c-14-5-26-5-39 0z" fill="#fff" stroke="#dcd8d0" strokeWidth="1.2" />
-      <path d="M85 92c-3 14 2 24 15 28M130 92c3 14-3 24-15 28" fill="none" stroke="#efc09a" strokeWidth="7" />
-      <path d="M100 58h13v14l-6 5-7-5z" fill="#dfa67e" />
-      <path d="M94 38c0-10 26-10 26 0v10c0 9-7 16-13 16s-13-7-13-16z" fill="#f3c8a5" />
-      <path d="M92 46c-4-18 6-26 17-25 13 0 20 11 15 27l-3 8c1-10-2-17-8-21-6 5-14 6-21 11z" fill="#a3352a" /><circle cx="124" cy="35" r="8" fill="#a3352a" />
-      <path d="M99 46v1M106 46v1" stroke="#3a241a" strokeWidth="2.4" /><path d="M99 55c3 2 5 2 7 0" stroke="#c0433b" strokeWidth="1.8" fill="none" />
-      <path d="M107 130l-5 22M107 130l5 24M107 130v26" stroke="#7a9270" strokeWidth="2.4" />
-      {[[93, 118, 7], [121, 118, 7], [107, 108, 7], [95, 129, 7], [119, 129, 7], [107, 135, 7]].map(([x, y, r]) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} fill="#7a9270" />)}
-      {[[107, 121, 8], [98, 115, 6], [116, 115, 6], [100, 127, 6], [114, 127, 6]].map(([x, y, r]) => <g key={`${x}${y}`}><circle cx={x} cy={y} r={r} fill="#fffdf8" stroke="#dcd2c2" /><circle cx={x} cy={y} r={r / 3} fill="#eadfca" /></g>)}
-    </svg>
-  )
 }
 
 export function FormalAttire({ className }) {
@@ -145,9 +96,9 @@ export const TapHand = ({ className = '' }) => (
   </svg>
 )
 
-export function RingsHeart({ className }) {
+export function RingsHeart({ className, stroke = '#c39a4e' }) {
   return (
-    <svg {...line} className={className} viewBox="0 0 110 78" stroke="#c39a4e" strokeWidth="2">
+    <svg {...line} className={className} viewBox="0 0 110 78" stroke={stroke} strokeWidth="2">
       <path d="M55 32C48 20 28 20 20 34s0 38 18 38c10 0 17-6 20-14M55 32c7-12 27-12 35 2s0 38-18 38c-10 0-17-6-20-14" />
       <path d="M55 64C40 54 36 46 40 39c4-6 12-5 15 2 3-7 11-8 15-2 4 7 0 15-15 25z" />
       <path d="m24 4-5 5 9 8 9-8-5-5zM19 9h18M78 4l-5 5 9 8 9-8-5-5zM73 9h18" />
