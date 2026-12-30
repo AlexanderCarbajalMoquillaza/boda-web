@@ -123,7 +123,8 @@
 
 /* Arco dorado con los nombres */
 .g-arch-section { padding-top: 34px; }
-.g-arch { position: relative; width: 84%; margin: 0 auto; padding: 44px 0 40px; }
+/* Hojas y flores van por fuera del arco: el espacio interior queda libre para los nombres */
+.g-arch { position: relative; width: 84%; margin: 0 auto; padding: 44px 0 14%; }
 .g-arch-svg { position: absolute; inset: 0; width: 100%; height: 106%; }
 .g-arch-text { position: relative; width: 60%; margin: 0 auto; overflow: visible; }
 .g-arch-text text { fill: var(--g-ink); font-family: var(--g-text-font); font-size: 23px; font-weight: 600; letter-spacing: .02em; }
@@ -132,10 +133,10 @@
 .g-arch-names .g-arch-amp { line-height: 1.45; }
 .g-arch-leaf { position: absolute; }
 .g-arch-leaf.is-left { top: 13%; left: -7%; width: 20%; transform: rotate(6deg); }
-.g-arch-leaf.is-right { right: -5%; bottom: 0; width: 19%; transform: rotate(-22deg); }
+.g-arch-leaf.is-right { right: -8%; bottom: 4%; width: 14%; transform: rotate(24deg); }
 .g-magnolia { position: absolute; z-index: 3; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(40, 50, 35, .22)); }
 .g-magnolia.is-arch-top { top: 10%; right: -9%; width: 33%; transform: rotate(18deg); }
-.g-magnolia.is-arch-bottom { bottom: -8%; left: -9%; width: 34%; z-index: 4; }
+.g-magnolia.is-arch-bottom { bottom: -9%; left: -9%; width: 29%; z-index: 4; }
 
 /* Fotos con papel rasgado */
 .g-torn { position: relative; aspect-ratio: 1.3; }
@@ -284,13 +285,13 @@
 .g-contact > .g-text { max-width: 390px; margin: 8px 0 4px; }
 .g-closing { padding-top: 26px; }
 .g-closing > .g-title { padding-inline: 14px; text-wrap: balance; }
-.g-closing-photo { --torn: url('/illustrations/garden/torn-top.svg'); --torn-paper: url('/illustrations/garden/torn-top-paper.svg'); position: relative; aspect-ratio: .74; margin-top: 18px; }
+.g-closing-photo { --torn: url('/illustrations/garden/torn-top.svg'); --torn-paper: url('/illustrations/garden/torn-top-paper.svg'); position: relative; aspect-ratio: .74; margin-top: 40px; }
 .g-closing-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(15, 25, 12, .42), rgba(15, 25, 12, .12) 46%, transparent 62%); mask: var(--torn) 0 0 / 100% 100% no-repeat; }
 .g-closing-photo.is-plain { aspect-ratio: 1.150; }
 .g-closing-photo.is-plain .g-torn-img { background: linear-gradient(160deg, var(--inv-btn), var(--g-ink)); }
-.g-magnolia.is-closing { top: -16px; left: -16px; width: 33%; }
-.g-closing-photo .g-seal { position: absolute; z-index: 3; top: 7%; right: 3%; width: 17%; }
-.g-closing-text { position: absolute; z-index: 2; inset: 12% 19% auto 17%; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.g-magnolia.is-closing { top: -7%; left: -3%; width: 29%; }
+.g-closing-photo .g-seal { position: absolute; z-index: 3; top: 4%; right: 3%; width: 17%; }
+.g-closing-text { position: absolute; z-index: 2; inset: 0 14% auto 14%; padding-top: 20%; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
 .g-closing-names { --g-names-base: clamp(2.100rem, 10vw, 3.100rem); display: grid; color: #fff; }
 .g-closing-names .g-script { line-height: 1.6; }
 .g-closing-names .g-script:first-child { justify-self: start; }

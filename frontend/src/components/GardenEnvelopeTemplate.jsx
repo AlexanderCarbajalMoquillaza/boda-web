@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import '../garden.css'
 import { getImageUrl } from '../services/api'
+import { GARDEN_DRESS_NOTE, GARDEN_DRESS_STYLE, GARDEN_WELCOME } from '../utils/gardenTexts'
 import { ConfirmationDownloadButton } from './ConfirmationDownloadButton'
 import { FormFeedback } from './FormFeedback'
 import { GiftOptionsList } from './GiftOptionsList'
@@ -157,11 +158,11 @@ function Venue({ title, icon, name, address, time, mapUrl, openMap }) {
 
 /** Primera línea = estilo ("Formal"); "Hombres: …" y "Mujeres: …" destacan la etiqueta. */
 function DressCodeText({ text }) {
-  const [style, ...notes] = (text || 'Formal').split(/\n+/).map((row) => row.trim()).filter(Boolean)
+  const [style, ...notes] = (text || GARDEN_DRESS_STYLE).split(/\n+/).map((row) => row.trim()).filter(Boolean)
   return (
     <>
       <p className="g-text is-strong is-upper">{style}</p>
-      {(notes.length ? notes : ['Con mucho cariño les pedimos evitar prendas en color blanco y beige.']).map((note, index) => {
+      {(notes.length ? notes : [GARDEN_DRESS_NOTE]).map((note, index) => {
         const label = /^([\p{L}\s]{3,20}):\s*(.+)$/u.exec(note)
         return <p className={`g-text is-italic ${label ? '' : 'is-strong'}`} key={index}>{label ? <><strong>{label[1]}</strong>: {label[2]}</> : note}</p>
       })}
@@ -268,7 +269,7 @@ export function GardenEnvelopeTemplate({
             <Envelope invitation={invitation} photo={polaroid} open />
             {invitation.showWelcome !== false && (
               <blockquote className="g-quote">
-                <p className="g-text">&ldquo;{invitation.welcomeMessage || 'Uno solo puede ser vencido, pero dos pueden resistir. ¡La cuerda de tres hilos no se rompe fácilmente!'}&rdquo;</p>
+                <p className="g-text">&ldquo;{invitation.welcomeMessage || GARDEN_WELCOME}&rdquo;</p>
                 {invitation.welcomeCitation && <cite className="g-text is-italic">{invitation.welcomeCitation}</cite>}
               </blockquote>
             )}
