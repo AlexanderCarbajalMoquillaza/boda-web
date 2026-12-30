@@ -2992,6 +2992,7 @@ h2 { margin-bottom: 24px; font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 400;
   color: #35532f !important;
 }
 .garden-template-tip { margin-top: 14px; }
+.secondary-button.garden-text-button { margin-bottom: 18px; }
 .combo-sample {
   background: linear-gradient(135deg, #fdf6ec, #eff6ff) !important;
   color: #1e3a8a !important;
