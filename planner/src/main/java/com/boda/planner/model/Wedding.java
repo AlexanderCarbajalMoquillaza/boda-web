@@ -161,6 +161,15 @@ public class Wedding {
     @Column(name = "godmother_name", length = 120)
     private String godmotherName;
 
+    @Column(name = "rsvp_deadline")
+    private LocalDate rsvpDeadline;
+
+    @Column(name = "contact_one_phone", length = 20)
+    private String contactOnePhone;
+
+    @Column(name = "contact_two_phone", length = 20)
+    private String contactTwoPhone;
+
     @Column(name = "welcome_citation", length = 255)
     private String welcomeCitation;
 
@@ -405,4 +414,11 @@ public class Wedding {
     public void preUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
+
+    public LocalDate getRsvpDeadline() { return rsvpDeadline; }
+    public void setRsvpDeadline(LocalDate value) { this.rsvpDeadline = value; }
+    public String getContactOnePhone() { return contactOnePhone; }
+    public void setContactOnePhone(String value) { this.contactOnePhone = value; }
+    public String getContactTwoPhone() { return contactTwoPhone; }
+    public void setContactTwoPhone(String value) { this.contactTwoPhone = value; }
 }
