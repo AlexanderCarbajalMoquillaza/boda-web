@@ -7,7 +7,7 @@ import { FormFeedback } from './FormFeedback'
 import { GiftOptionsList } from './GiftOptionsList'
 import { InvitationGallery } from './InvitationGallery'
 import {
-  BranchLine, BridalCouple, CheckRing, ClockIcon, EnvelopeHeart, FormalAttire, GiftStack, GoldArch, GoldChurch,
+  BranchLine, CheckRing, ClockIcon, EnvelopeHeart, FormalAttire, GiftStack, GoldArch, GoldChurch,
   HeartArrow, HeartSolid, ItineraryIcon, LaurelLine, PhoneBubble, PinIcon, RingsHeart, TapHand,
 } from './GardenIcons'
 
@@ -155,6 +155,9 @@ function Venue({ title, icon, name, address, time, mapUrl, openMap }) {
     </article>
   )
 }
+
+/** Adorno de ramas con una magnolia al centro. */
+const FlowerBranch = () => <span className="g-flower-branch" aria-hidden="true"><BranchLine className="g-laurel" /><img src={`${ART}/magnolia.webp`} alt="" /></span>
 
 /** Primera línea = estilo ("Formal"); "Hombres: …" y "Mujeres: …" destacan la etiqueta. */
 function DressCodeText({ text }) {
@@ -327,7 +330,7 @@ export function GardenEnvelopeTemplate({
           {invitation.showLocation !== false && (ceremony || reception) && (
             <section className="g-venues">
               {ceremony && <Venue title="Ceremonia" icon={<GoldChurch className="g-church" />} name={ceremony.name} address={ceremony.address} time={timeOf(/ceremonia|misa|iglesia/i)} mapUrl={mapOf(ceremony)} openMap={openMap} />}
-              {reception && <Venue title="Recepción" icon={<BridalCouple className="g-couple" />} name={reception.name} address={reception.address} time={timeOf(/recepci|fiesta|cena|brindis/i)} mapUrl={mapOf(reception)} openMap={openMap} />}
+              {reception && <Venue title="Recepción" icon={<FlowerBranch />} name={reception.name} address={reception.address} time={timeOf(/recepci|fiesta|cena|brindis/i)} mapUrl={mapOf(reception)} openMap={openMap} />}
               {extraLocations.map((place, index) => <Venue key={`${place.name}-${index}`} title={place.type && place.type !== 'Otro' ? place.type : 'Celebración'} name={place.name} address={place.address} mapUrl={place.mapUrl} openMap={openMap} />)}
             </section>
           )}
