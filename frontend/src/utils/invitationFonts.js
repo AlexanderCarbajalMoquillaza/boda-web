@@ -104,8 +104,8 @@ export function useGoogleFonts(fontKeys) {
   }, [href])
 }
 
-const FIT_NAMES = '.cover-couple, .editorial-cover-names, .editorial-couple-title, .boho-script-couple, .invitation-hero h1'
-const FIT_GUEST = '.cover-family, .cover-guest-title'
+const FIT_NAMES = '.cover-couple, .editorial-cover-names, .editorial-couple-title, .boho-script-couple, .invitation-hero h1, .g-cover-names, .g-arch-names, .g-closing-names'
+const FIT_GUEST = '.cover-family, .cover-guest-title, .g-guest'
 
 /** Factor (máximo 1) para que la palabra más larga del elemento quepa en el ancho de su contenedor. */
 function fitFactor(element) {

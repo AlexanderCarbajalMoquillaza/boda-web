@@ -119,7 +119,7 @@ public class RsvpService {
     }
 
     private RsvpResponse toRsvpResponse(GuestGroup guestGroup, List<GuestResponse> guests) {
-        return new RsvpResponse(
+        RsvpResponse response = new RsvpResponse(
                 guestGroup.getId(),
                 guestGroup.getContactName(),
                 guestGroup.getAccessToken(),
@@ -128,6 +128,9 @@ public class RsvpService {
                 guestGroup.getWedding().getTitle(),
                 guests
         );
+        response.setContactOnePhone(guestGroup.getWedding().getContactOnePhone());
+        response.setContactTwoPhone(guestGroup.getWedding().getContactTwoPhone());
+        return response;
     }
 
     private String calculateGroupStatus(List<Guest> guests) {

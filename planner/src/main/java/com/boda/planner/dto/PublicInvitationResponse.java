@@ -48,6 +48,7 @@ public class PublicInvitationResponse {
     private String groomMotherName;
     private String godfatherName;
     private String godmotherName;
+    private LocalDate rsvpDeadline;
     private String welcomeCitation;
     private String customLogoUrl;
 
@@ -201,4 +202,7 @@ public class PublicInvitationResponse {
     public void setWelcomeCitation(String value) { this.welcomeCitation = value; }
     public String getCustomLogoUrl() { return customLogoUrl; }
     public void setCustomLogoUrl(String value) { this.customLogoUrl = value; }
+
+    public LocalDate getRsvpDeadline() { return rsvpDeadline; }
+    public void setRsvpDeadline(LocalDate value) { this.rsvpDeadline = value; }
 }

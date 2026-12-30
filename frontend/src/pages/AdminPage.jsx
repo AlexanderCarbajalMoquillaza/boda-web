@@ -64,7 +64,7 @@ function parseDressCodeColors(json) {
   return defaultDressCodeColors
 }
 
-const emptyContent = { title: '', partnerOneName: '', partnerTwoName: '', weddingDate: '', venueName: '', venueAddress: '', locationsJson: '[]', maxRegisteredGuests: 1, welcomeMessage: '', welcomeCitation: '', notificationEmail: '', brideFatherName: '', brideMotherName: '', groomFatherName: '', groomMotherName: '', godfatherName: '', godmotherName: '', customLogoUrl: '', storyText: '', dressCode: '', dressCodePreset: '', dressCodeImageUrl: '', showDressCodePalette: false, dressCodeColorsJson: '[]', mapUrl: '', giftRegistryUrl: '', giftOptionsJson: '[]', scheduleJson: '[]', faqJson: '[]', tablesJson: '[]', showWelcome: true, showStory: true, showSchedule: true, showDressCode: true, showLocation: true, showGiftRegistry: true, showFaq: true, showTables: true, primaryColor: '#7fb3a8', accentColor: '#b79a62', backgroundColor: '#f4f1ea', lateralColor: '#e8efe9', templateId: 'FLORAL_ROMANCE' }
+const emptyContent = { title: '', partnerOneName: '', partnerTwoName: '', weddingDate: '', venueName: '', venueAddress: '', locationsJson: '[]', maxRegisteredGuests: 1, welcomeMessage: '', welcomeCitation: '', notificationEmail: '', brideFatherName: '', brideMotherName: '', groomFatherName: '', groomMotherName: '', godfatherName: '', godmotherName: '', customLogoUrl: '', storyText: '', dressCode: '', dressCodePreset: '', dressCodeImageUrl: '', showDressCodePalette: false, dressCodeColorsJson: '[]', mapUrl: '', giftRegistryUrl: '', giftOptionsJson: '[]', scheduleJson: '[]', faqJson: '[]', tablesJson: '[]', showWelcome: true, showStory: true, showSchedule: true, showDressCode: true, showLocation: true, showGiftRegistry: true, showFaq: true, showTables: true, primaryColor: '#7fb3a8', accentColor: '#b79a62', backgroundColor: '#f4f1ea', lateralColor: '#e8efe9', templateId: 'FLORAL_ROMANCE', rsvpDeadline: '', contactOnePhone: '', contactTwoPhone: '' }
 function hexToRgb(hex) {
   if (!hex) return { r: 0, g: 0, b: 0, text: '0, 0, 0' }
   let clean = String(hex).replace('#', '').trim()
@@ -623,7 +623,7 @@ function AdminPage() {
     setError('')
     setMessage('')
     try {
-      const saved = await updateWeddingContent(weddingId, { ...contentForm, venueName: '', venueAddress: '', mapUrl: '', maxRegisteredGuests: Number(contentForm.maxRegisteredGuests || 1), locationsJson: JSON.stringify(locationItems), giftOptionsJson: JSON.stringify(giftItems), scheduleJson: JSON.stringify(scheduleItems), faqJson: JSON.stringify(faqItems), tablesJson: JSON.stringify(tableItems) }, token)
+      const saved = await updateWeddingContent(weddingId, { ...contentForm, venueName: '', venueAddress: '', mapUrl: '', maxRegisteredGuests: Number(contentForm.maxRegisteredGuests || 1), rsvpDeadline: contentForm.rsvpDeadline || null, locationsJson: JSON.stringify(locationItems), giftOptionsJson: JSON.stringify(giftItems), scheduleJson: JSON.stringify(scheduleItems), faqJson: JSON.stringify(faqItems), tablesJson: JSON.stringify(tableItems) }, token)
       applySavedContent(saved)
       setWeddings((current) => current.map((wedding) => String(wedding.id) === String(weddingId) ? { ...wedding, title: saved.title, partnerOneName: saved.partnerOneName, partnerTwoName: saved.partnerTwoName, weddingDate: saved.weddingDate, maxRegisteredGuests: saved.maxRegisteredGuests } : wedding))
       setMessage('Contenido y datos generales guardados correctamente.')
@@ -669,6 +669,7 @@ function AdminPage() {
         venueAddress: '',
         mapUrl: '',
         maxRegisteredGuests: Number(contentForm.maxRegisteredGuests),
+        rsvpDeadline: contentForm.rsvpDeadline || null,
         locationsJson: JSON.stringify(locationItems),
         giftOptionsJson: JSON.stringify(giftItems),
         scheduleJson: JSON.stringify(scheduleItems),
@@ -1617,6 +1618,15 @@ function AdminPage() {
             />
           </div>
           <div className="content-editor-block">
+            <h3>Fecha límite y contacto</h3>
+            <p className="editor-hint">Se muestran en la Plantilla 5. Los números de WhatsApp solo los ven los invitados que abren su enlace personal. Si dejas un campo vacío, no aparece.</p>
+            <div className="wedding-form">
+              <label>Confirmar asistencia hasta<input type="date" max={contentForm.weddingDate || undefined} value={contentForm.rsvpDeadline || ''} onChange={(event) => setContentForm({ ...contentForm, rsvpDeadline: event.target.value })} /></label>
+              <label>WhatsApp de {contentForm.partnerOneName || 'Novia/o 1'}<input type="tel" maxLength={20} value={contentForm.contactOnePhone || ''} onChange={(event) => setContentForm({ ...contentForm, contactOnePhone: event.target.value })} placeholder="+51 987 654 321" /></label>
+              <label>WhatsApp de {contentForm.partnerTwoName || 'Novia/o 2'}<input type="tel" maxLength={20} value={contentForm.contactTwoPhone || ''} onChange={(event) => setContentForm({ ...contentForm, contactTwoPhone: event.target.value })} placeholder="+51 987 654 321" /></label>
+            </div>
+          </div>
+          <div className="content-editor-block">
             <h3>Mensaje de Bienvenida y Cita Bíblica / Frase</h3>
             <p className="editor-hint">Escribe una dedicatoria o pasaje bíblico para tus invitados. Si colocas la cita o libro (ej: Colosenses 3:14 o 1 Corintios 13:4-8), se resaltará automáticamente con el color de acento de tu boda.</p>
             <label>Texto de bienvenida o pasaje bíblico
@@ -1808,12 +1818,12 @@ function AdminPage() {
             </div>
           </section>
           <section className="content-editor-block"><div className="repeat-heading"><div><h3>Ubicaciones del evento</h3><p className="editor-hint">Agrega ceremonia, recepción u otros momentos en lugares diferentes.</p></div><button type="button" className="secondary-button" onClick={() => setLocationItems([...locationItems, { type: 'Ceremonia', name: '', address: '', mapUrl: '' }])}>+ Añadir ubicación</button></div>{locationItems.map((item, index) => <div className="repeat-row location-row" key={`location-${index}`}><select value={item.type || ''} onChange={(event) => setLocationItems(locationItems.map((current, row) => row === index ? { ...current, type: event.target.value } : current))}><option>Ceremonia</option><option>Recepción</option><option>Celebración</option><option>Otro</option></select><input placeholder="Nombre del lugar" value={item.name || ''} onChange={(event) => setLocationItems(locationItems.map((current, row) => row === index ? { ...current, name: event.target.value } : current))} /><input placeholder="Dirección" value={item.address || ''} onChange={(event) => setLocationItems(locationItems.map((current, row) => row === index ? { ...current, address: event.target.value } : current))} /><input placeholder="URL Google Maps" value={item.mapUrl || ''} onChange={(event) => setLocationItems(locationItems.map((current, row) => row === index ? { ...current, mapUrl: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setLocationItems(locationItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</section>
-          <section className="content-editor-block"><div className="repeat-heading"><div><h3>Opciones de regalos</h3><p className="editor-hint">Puedes ofrecer transferencia, mesa de regalos, lista online o un mensaje libre.</p></div><button type="button" className="secondary-button" onClick={() => setGiftItems([...giftItems, { type: 'Mesa de regalos', title: '', details: '', url: '' }])}>+ Añadir opción</button></div>{giftItems.map((item, index) => <div className="repeat-row gift-row" key={`gift-${index}`}><select value={item.type || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, type: event.target.value } : current))}><option>Mesa de regalos</option><option>Transferencia</option><option>Regalo físico</option><option>Otro</option></select><input placeholder="Título" value={item.title || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, title: event.target.value } : current))} /><input placeholder="Datos o instrucciones" value={item.details || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, details: event.target.value } : current))} /><input placeholder="Enlace opcional" value={item.url || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, url: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setGiftItems(giftItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</section>
+          <section className="content-editor-block"><div className="repeat-heading"><div><h3>Opciones de regalos</h3><p className="editor-hint">Puedes ofrecer transferencia, mesa de regalos, lista online o un mensaje libre.</p></div><button type="button" className="secondary-button" onClick={() => setGiftItems([...giftItems, { type: 'Mesa de regalos', title: '', details: '', url: '' }])}>+ Añadir opción</button></div>{giftItems.map((item, index) => <div className="repeat-row gift-row" key={`gift-${index}`}><select value={item.type || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, type: event.target.value } : current))}><option>Mesa de regalos</option><option>Transferencia</option><option>Regalo físico</option><option>Otro</option></select><input placeholder="Título" value={item.title || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, title: event.target.value } : current))} /><textarea rows="2" placeholder="Datos o instrucciones" value={item.details || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, details: event.target.value } : current))} /><input placeholder="Enlace opcional" value={item.url || ''} onChange={(event) => setGiftItems(giftItems.map((current, row) => row === index ? { ...current, url: event.target.value } : current))} /><button type="button" className="remove-button" onClick={() => setGiftItems(giftItems.filter((_, row) => row !== index))}>Eliminar</button></div>)}</section>
           <div className="template-selector-block">
             <div className="repeat-heading">
               <div>
                 <h3>Plantilla de diseño de la invitación</h3>
-                <p className="editor-hint">Escoge el estilo visual que verán tus invitados. Las cuatro plantillas adaptan armónicamente los colores que elijas abajo.</p>
+                <p className="editor-hint">Escoge el estilo visual que verán tus invitados. Las cinco plantillas adaptan armónicamente los colores que elijas abajo.</p>
               </div>
             </div>
             <div className="templates-selector-grid four-templates-grid">
@@ -1872,7 +1882,26 @@ function AdminPage() {
                   <span>🌾 Boho &amp; Timeline</span>
                 </div>
               </button>
+
+              {/* Plantilla 5: Jardín Botánico */}
+              <button
+                type="button"
+                className={`template-choice-card ${contentForm.templateId === 'GARDEN_ENVELOPE' ? 'is-active' : ''}`}
+                onClick={() => setContentForm({ ...contentForm, templateId: 'GARDEN_ENVELOPE' })}
+              >
+                <div className="template-badge-tag garden-badge">Plantilla 5</div>
+                <h4>Jardín Botánico</h4>
+                <p>Sobre verde con sello dorado y foto polaroid, arco con flores blancas, fotos de papel rasgado, itinerario ilustrado y contacto por WhatsApp.</p>
+                <div className="template-sample-preview garden-sample">
+                  <span>🌿 Sobre &amp; Magnolias</span>
+                </div>
+              </button>
             </div>
+            {contentForm.templateId === 'GARDEN_ENVELOPE' && (
+              <p className="editor-hint garden-template-tip">
+                Para que se vea como el diseño original, elige abajo la paleta <strong>Verde Jardín</strong> y sube 4 fotos en Portada (portada, polaroid, arco y cuenta regresiva, en ese orden), 2 en Historia, 1 o más en Sesión preboda y 1 en Cierre.
+              </p>
+            )}
           </div>
 
           <div className="palette-editor">
@@ -1910,6 +1939,13 @@ function AdminPage() {
                   onClick={() => setContentForm({ ...contentForm, primaryColor: '#B85D36', accentColor: '#9E7D55', backgroundColor: '#FAF6F0', lateralColor: '#F2E8DF' })}
                 >
                   <span className="dot" style={{ background: '#B85D36' }} /> Terracota Boho
+                </button>
+                <button
+                  type="button"
+                  className="quick-palette-btn"
+                  onClick={() => setContentForm({ ...contentForm, primaryColor: '#6B9A4E', accentColor: '#35532F', backgroundColor: '#F3F5F0', lateralColor: '#FFFFFF' })}
+                >
+                  <span className="dot" style={{ background: '#6B9A4E' }} /> Verde Jardín
                 </button>
               </div>
             </div>

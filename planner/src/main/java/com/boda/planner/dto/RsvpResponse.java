@@ -11,6 +11,8 @@ public class RsvpResponse {
     private Integer maxGuestsAllowed;
     private String status;
     private String weddingTitle;
+    private String contactOnePhone;
+    private String contactTwoPhone;
     private List<GuestResponse> guests;
 
     public RsvpResponse(
@@ -58,4 +60,9 @@ public class RsvpResponse {
     public List<GuestResponse> getGuests() {
         return guests;
     }
+
+    public String getContactOnePhone() { return contactOnePhone; }
+    public void setContactOnePhone(String value) { this.contactOnePhone = value; }
+    public String getContactTwoPhone() { return contactTwoPhone; }
+    public void setContactTwoPhone(String value) { this.contactTwoPhone = value; }
 }

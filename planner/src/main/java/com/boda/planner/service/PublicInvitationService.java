@@ -45,6 +45,7 @@ public class PublicInvitationService {
         resp.setGodfatherName(wedding.getGodfatherName());
         resp.setGodmotherName(wedding.getGodmotherName());
         resp.setWelcomeCitation(wedding.getWelcomeCitation());
+        resp.setRsvpDeadline(wedding.getRsvpDeadline());
         resp.setCustomLogoUrl(wedding.getCustomLogoUrl());
         resp.setLateralColor(wedding.getLateralColor() != null ? wedding.getLateralColor() : "#e8efe9");
         resp.setFontNames(wedding.getFontNames());
