@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import '../garden.css'
 import { getImageUrl } from '../services/api'
-import { GARDEN_DRESS_NOTE, GARDEN_DRESS_STYLE, GARDEN_WELCOME } from '../utils/gardenTexts'
+import { GARDEN_WELCOME } from '../utils/gardenTexts'
 import { ConfirmationDownloadButton } from './ConfirmationDownloadButton'
 import { FormFeedback } from './FormFeedback'
 import { GiftOptionsList } from './GiftOptionsList'
@@ -158,11 +158,11 @@ function Venue({ title, icon, name, address, time, mapUrl, openMap }) {
 
 /** Primera línea = estilo ("Formal"); "Hombres: …" y "Mujeres: …" destacan la etiqueta. */
 function DressCodeText({ text }) {
-  const [style, ...notes] = (text || GARDEN_DRESS_STYLE).split(/\n+/).map((row) => row.trim()).filter(Boolean)
+  const [style, ...notes] = (text || '').split(/\n+/).map((row) => row.trim()).filter(Boolean)
   return (
     <>
-      <p className="g-text is-strong is-upper">{style}</p>
-      {(notes.length ? notes : [GARDEN_DRESS_NOTE]).map((note, index) => {
+      {style && <p className="g-text is-strong is-upper">{style}</p>}
+      {notes.map((note, index) => {
         const label = /^([\p{L}\s]{3,20}):\s*(.+)$/u.exec(note)
         return <p className={`g-text is-italic ${label ? '' : 'is-strong'}`} key={index}>{label ? <><strong>{label[1]}</strong>: {label[2]}</> : note}</p>
       })}
@@ -226,6 +226,8 @@ export function GardenEnvelopeTemplate({
   try { palette = JSON.parse(invitation.dressCodeColorsJson || '[]') } catch { palette = [] }
   const showPalette = invitation.showDressCodePalette && Array.isArray(palette) && palette.length > 0
 
+  // Sin texto, imagen ni colores no se muestra: la vestimenta es opcional
+  const hasDressCode = invitation.showDressCode !== false && Boolean(invitation.dressCode?.trim() || invitation.dressCodeImageUrl || showPalette)
   const hasStory = invitation.showStory !== false
   const showGifts = invitation.showGiftRegistry !== false && (giftOptions.length > 0 || invitation.giftRegistryUrl)
   const gifts = invitation.giftRegistryUrl ? [...giftOptions, { title: 'Mesa de regalos', url: invitation.giftRegistryUrl }] : giftOptions
@@ -366,7 +368,7 @@ export function GardenEnvelopeTemplate({
             </>
           )}
 
-          {invitation.showDressCode !== false && (
+          {hasDressCode && (
             <>
               <SealDivider invitation={invitation} />
               <section className="g-dresscode">

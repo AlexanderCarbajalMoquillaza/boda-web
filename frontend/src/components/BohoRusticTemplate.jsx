@@ -438,10 +438,6 @@ export function BohoRusticTemplate({
                   })}
                 </div>
               )}
-
-              <p className="boho-dresscode-note">
-                Con mucho cariño les pedimos evitar prendas en color blanco y beige.
-              </p>
             </section>
           )}
 
